@@ -1,0 +1,216 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <title><%= @shipment %> - Invoice</title>
+  <style>
+      body {
+          background:white !important;
+          color:black!important;
+          width: 95%!important;
+          margin: 0 auto!important;
+          font-family:Arial, Helvetica, sans-serif!important;
+          font-size:10px!important;
+      }
+      table {
+          width: 100%!important;
+          border-collapse:collapse;
+      }
+      table td{
+          aborder: 1px solid #ccc;
+          padding: 5px!important;
+      }
+      table.bordered {
+        border: solid 1px black;
+      }
+      table.bordered th {
+        padding: 4px;
+        border-bottom: solid 1px black;    
+      }
+      article {
+          padding: 0px 0!important;
+      }
+      p {
+          font-weight:normal !important;
+          line-height:16px !important;
+          margin-top: 0;
+      }
+      h2 {
+          font-size:20px !important;
+          margin-bottom: 0px;
+      }
+      .boxleft {
+          float:left!important;
+          width: 32%!important;
+          margin-top:0px !important;
+      }
+      .boxcenter {
+          float:left!important;
+          width: 32%!important;
+          margin-top:0px !important;
+      }
+      .boxright {
+          float:left!important;
+          width: 32%!important;
+          margin-top:0px !important;
+      }
+      .textright{
+          text-align:right !important;
+      }
+  </style>
+</head>
+<body sonload="window.print()">
+<section>
+  <article>
+    <header>
+      <table class="no-border" cellspacing="0" cellpadding="0" border="0">
+        <thead>
+        <tr valign="top">
+          <th scope="col" style="text-align:left;">
+            <h2><img src="/img/logo.png" alt="HealthyBreeds.com"/></h2>
+            <p>
+              Healthy Breeds, Inc.<br/>
+              180 Douglas Rd E.<br/>
+              Oldsmar, FL 34677
+            </p>
+            <p>
+              <strong>Web:</strong> http://www.healthybreeds.com<br/>
+                <strong>Phone:</strong> 855-727-3337<br/>
+                <strong>Email:</strong> help@healthybreeds.com
+            </p>
+          </th>
+          <th scope="col" style="text-align:right;"> <h2>INVOICE</h2>
+            <p>
+              
+              <strong>Invoice Date: </strong>
+              <% unless @shipment.ship_date.nil? %>
+                <%= @shipment.ship_date.strftime("%d-%^b-%Y") %>
+              <% else %>
+              <%= Date.today.strftime("%d-%^b-%Y") %>
+              <% end %><br/>
+              <strong>Invoice ID: </strong> <%= @shipment %><br/>
+              <img src="/barcode?code=<%= @shipment %>" />
+            </p>
+          </th>
+        </tr>
+        </thead>
+      </table>
+
+
+      <div class="boxleft">
+        <h2>Billing address </h2>
+        <p><%= @shipment.order.billing_name %><br/>
+          <%= raw @shipment.order.billing_company + '<br/>' unless @shipment.order.billing_company.blank? %>
+          <%= @shipment.order.billing_street1 %><br/>
+          <%= raw @shipment.order.billing_street2 + '<br/>' unless @shipment.order.billing_street2.blank? %>
+          <%= @shipment.order.billing_city %>, <%= @shipment.order.billing_state %> <%= @shipment.order.billing_zip %></p>
+      </div>
+      <div class="boxright">
+        <h2> Shipping address</h2>
+        <p><%= @shipment.recipient_name %><br/>
+          <%= raw @shipment.recipient_company + '<br/>' unless @shipment.recipient_company.blank? %>
+          <%= @shipment.recipient_street1 %><br/>
+          <%= raw @shipment.recipient_street2 + '<br/>' unless @shipment.recipient_street2.blank? %>
+          <%= @shipment.recipient_city %>, <%= @shipment.recipient_state %> <%= @shipment.recipient_zip %></p>
+      </div>
+      <div class="boxright">
+      <% unless @shipment.order.sales_channel == 'Purchase Order' %>
+        <h2>Payment method:</h2>
+        <p><%= @shipment.order.payment_method %><br/>
+        <% if @shipment.order.payment_method == "CREDIT_CARD" %>
+          <%= @shipment.order.cc_type %>: <%= @shipment.order.cc_number %>
+        <% end %>
+        </p>
+      <% else %>
+        <h2>Payment terms:</h2>
+        <p><%= @shipment.order.user.affiliate.payment_terms %></p>
+      <% end %>
+      </div>
+      <div style="clear:both;"></div>
+    </header>
+    <br/>
+    <table class="bordered" width="100%" cellspacing="0" cellpadding="0">
+      <thead>
+      <tr>
+        <th scope="col" style="text-align:left;"><strong>Order Date</strong></th>
+        <th scope="col" style="text-align:left;"><strong>Order #</strong></th>
+        <th scope="col" style="text-align:left;"><strong>Status</strong></th>
+        <th scope="col" style="text-align:left;"><strong>Purchase Order #</strong></th>
+        <th scope="col" style="text-align:left;"><strong>Customer Contact</strong></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td><%= @shipment.order.submitted.strftime("%d-%^b-%Y") %></td>
+        <td><%= @shipment.order.id %></td>
+        <td><%= @shipment.order.status %></td>
+        <td><%= @shipment.order.external_order_id if @shipment.order.sales_channel = 'Purchase Order' %></td>
+        <td>
+        <% unless @shipment.order.user.nil? || @shipment.order.user.affiliate.nil? %>
+          <%= @shipment.order.user.affiliate.contact_person %> &nbsp; 
+          <%= @shipment.order.user.affiliate.phone %>
+        <% else %>
+          <%= @shipment.order.user.nil? ? @shipment.order.shipping_name : @shipment.order.user.name %></td>
+        <% end %>
+      </tr>
+      </tbody>
+    </table>
+    <br/><br/>
+    <table class="bordered" width="100%" cellspacing="0" cellpadding="0">
+      <thead>
+      <tr>
+        <th scope="col" style="text-align:left;"><strong>Item</strong></th>
+        <th scope="col" style="text-align:left;"><strong>Description</strong></th>
+        <th scope="col" style="text-align:right;"><strong>Order Qty</strong></th>
+        <th scope="col" style="text-align:right;"><strong>Ship Qty</strong></th>
+        <th scope="col" style="text-align:right;"><strong>Unit Price</strong></th>
+        <th scope="col" style="text-align:right;"><strong>Subtotal</strong></th>
+      </tr>
+      </thead>
+      <tbody>
+      <% 
+      subtotal = 0.0
+      @shipment.items.each do |item| 
+        subtotal += item.quantity * item.order_item.unit_price %>
+      <tr>
+        <td><%= item.order_item.item_id.upcase %></td>
+        <td>
+          <%= item.order_item.item_description %>
+          <% if item.order_item.affiliate_id %>
+              : <%= item.order_item.affiliate.name %>
+          <% end %>
+        </td>
+        <td align="right" class="textright"><%= item.order_item.quantity %></td>
+        <td align="right" class="textright"><%= item.quantity unless item.quantity == 0 %> <%= item.special_status %></td>
+        <td align="right" class="textright"><%= number_to_currency(item.order_item.unit_price) %></td>
+        <td align="right" class="textright"><%= number_to_currency(item.order_item.unit_price * item.quantity) %></td>
+      </tr>
+      <% end %>
+      <tr style="height: 20<%= "0" if @shipment.items.length < 9 %>px;"><td colspan="6"></td></tr>
+      <tr style="border-top: solid 1px black;">
+        <td colspan="5"  align="right" class="textright">Subtotal:</td>
+        <td align="right" class="textright"><%= number_to_currency(subtotal)%></td>
+      </tr>
+      <tr>
+        <td colspan="5"  align="right" class="textright"><%= @shipment.order.shipping_method %>:</td>
+        <td  align="right" class="textright"><%= number_to_currency(@shipment.order.shipping_cost) %></td>
+      </tr>
+      <tr>
+        <td align="right" class="textright" colspan="5"><b>Total:</b></td>
+        <td align="right" class="textright"><b><%= number_to_currency(subtotal + @shipment.order.shipping_cost) %></b></td>
+      </tr>
+      </tbody>
+    </table>
+  </article>
+
+
+  <h2>Comments</h2>
+  <% unless @shipment.notes.blank? %>
+    <%= @shipment.notes %>
+  <% else %>
+    Thank you for your business!
+  <% end %>
+
+</section>
+</body>
+</html>
