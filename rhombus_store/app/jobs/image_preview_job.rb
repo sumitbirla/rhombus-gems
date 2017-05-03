@@ -10,7 +10,7 @@ class ImagePreviewJob < ActiveJob::Base
     i = OrderItem.find(order_item_id)
     p = i.product
     
-    bg_image_path = static_files_path + p.pictures.find { |x| x.caption == 'personalization' }.file_path
+    bg_image_path = static_files_path + p.pictures.find { |x| x.purpose == 'web_background' }.file_path
     elem = p.label_elements.find { |x| x.text_or_image == 'image' && x.web_or_print == 'web' }
     
     # read the product image with space for dog photo
