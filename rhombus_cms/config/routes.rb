@@ -65,7 +65,6 @@ Rails.application.routes.draw do
       end
       resources :comments
       resources :votes
-      resources :filemanager
       resources :faqs
     end
     
