@@ -1,0 +1,82 @@
+<%= link_to new_admin_ticketing_case_queue_path, class: 'btn btn-sm btn-primary float-end' do %>
+  <i class="fa fa-plus"></i> New queue
+<% end %>
+<h2><i class="fa fa-inbox"></i> Queues</h2>
+<hr>
+
+<% counts = Case.where(case_queue_id: @case_queues.map(&:id)).group(:case_queue_id, :status).count %>
+
+<table class="table table-striped table-sm">
+  <thead>
+  <tr>
+    <th>Name</th>
+    <th>Affiliate</th>
+    <th>Assigns new cases to</th>
+    <th class="text-end">New</th>
+    <th class="text-end">Open</th>
+    <th class="text-end">Closed</th>
+    <th class="actions"></th>
+  </tr>
+  </thead>
+  <tbody>
+  <% @case_queues.each do |queue|
+    n_new = counts[[queue.id, "new"]].to_i
+    n_open = counts[[queue.id, "open"]].to_i
+    n_closed = counts[[queue.id, "closed"]].to_i
+    total = counts.select { |(qid, _), _| qid == queue.id }.values.sum %>
+    <tr>
+      <td class="fw-semibold"><%= link_to queue.name, admin_ticketing_cases_path(queue_id: queue.id, status: :new) %></td>
+      <td><%= queue.affiliate_id ? queue.affiliate : tag.span("—", class: "light") %></td>
+      <td>
+        <% if queue.assigned %>
+          <%= link_to queue.assigned, admin_system_user_path(queue.initial_assignment) %>
+        <% else %>
+          <span class="light">Nobody</span>
+        <% end %>
+      </td>
+      <td class="text-end">
+        <% if n_new > 0 %>
+          <%= link_to number_with_delimiter(n_new), admin_ticketing_cases_path(queue_id: queue.id, status: :new), class: "badge text-bg-primary text-decoration-none" %>
+        <% else %>
+          <span class="light">0</span>
+        <% end %>
+      </td>
+      <td class="text-end">
+        <% if n_open > 0 %>
+          <%= link_to number_with_delimiter(n_open), admin_ticketing_cases_path(queue_id: queue.id, status: :open) %>
+        <% else %>
+          <span class="light">0</span>
+        <% end %>
+      </td>
+      <td class="text-end">
+        <% if n_closed > 0 %>
+          <%= link_to number_with_delimiter(n_closed), admin_ticketing_cases_path(queue_id: queue.id, status: :closed), class: "text-body-secondary" %>
+        <% else %>
+          <span class="light">0</span>
+        <% end %>
+      </td>
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_ticketing_case_queue_path(queue) %>
+        <% if total > 0 %>
+          <span class="text-body-tertiary" title="Deleting a queue deletes its <%= pluralize total, 'case' %>; move or remove them first"><i class="fa fa-lock"></i></span>
+        <% else %>
+          <%= row_icon_link :delete,
+                      {action: "destroy", id: queue.id},
+                      method: :delete,
+                      data: {confirm: "Delete the queue #{queue.name}?"} %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+  </tbody>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @case_queues %>
+
+
+<% content_for :title, "Ticketing queues" %>
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Ticketing</a></li>
+  <li class="active">Queues</li>
+<% end %>
