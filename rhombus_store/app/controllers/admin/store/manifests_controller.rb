@@ -30,14 +30,15 @@ class Admin::Store::ManifestsController < Admin::BaseController
     manifest = authorize Manifest.new(manifest_params)
     aff_id = Setting.get(Rails.configuration.domain_id, :shipping, "Affiliate ID")
 
-    # EasyPost.api_key = Cache.setting(Rails.configuration.domain_id, :shipping, 'EasyPost API Key')
-    EasyPost.api_key = "EZAKXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
     shipments = Shipment.where(fulfilled_by_id: aff_id, ship_date: manifest.day, carrier: manifest.carrier, status: :shipped, manifest_id: nil)
 
     data = []
     shipment_ids = []
 
     begin
+      EasyPost.api_key = Cache.setting(Rails.configuration.domain_id, :shipping, "EasyPost API Key")
+      raise "EasyPost API Key is not set." if EasyPost.api_key.blank?
+
       shipments.each do |s|
         next if s.courier_data.blank?
 
