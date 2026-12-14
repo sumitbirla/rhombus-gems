@@ -40,10 +40,13 @@ drift out of step with each other.
 ## Working on the gems locally
 
 ```bash
-bundle config set local.rhombus_gems /path/to/rhombus_gems
+bundle config set local.rhombus_core /path/to/rhombus_gems
 ```
 
-Run that once in the app; Bundler then loads every gem from your checkout.
+Run that once in the app. The setting is keyed by a gem name, but it switches
+the whole repo, so every gem from it loads from your checkout. Your checkout
+must be on the branch the Gemfile names (`master`). Undo it with
+`bundle config unset local.rhombus_core`.
 
 ## History
 
