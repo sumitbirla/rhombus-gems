@@ -1,4 +1,4 @@
-# rhombus_gems
+# rhombus-gems
 
 The shared Rhombus Rails engines, one gem per folder. Each folder keeps its
 own gemspec, so an app lists only the gems it needs, and Bundler finds each
@@ -19,7 +19,7 @@ Private engines (callcenter, astrology, pbx) live in their own repos.
 ## Using it in an app
 
 ```ruby
-git "https://github.com/sumitbirla/rhombus_gems", branch: "master" do
+git "https://github.com/sumitbirla/rhombus-gems", branch: "master" do
   gem "rhombus_core"
   gem "rhombus_cms"
   gem "rhombus_billing"
@@ -40,7 +40,7 @@ drift out of step with each other.
 ## Working on the gems locally
 
 ```bash
-bundle config set local.rhombus_core /path/to/rhombus_gems
+bundle config set local.rhombus_core /path/to/rhombus-gems
 ```
 
 Run that once in the app. The setting is keyed by a gem name, but it switches
