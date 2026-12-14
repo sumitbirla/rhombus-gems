@@ -1,0 +1,57 @@
+<%= link_to new_admin_marketing_affiliate_campaign_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
+  <i class="fa fa-plus"></i> New campaign
+<% end %>
+
+<h2>Affiliate Campaigns</h2>
+
+
+<%= will_paginate @affiliate_campaigns %>
+<table class="table table-striped table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Affiliate</th>
+    <th>Name</th>
+    <th class="text-center">Signup $</th>
+    <th class="text-center">Sale %</th>
+    <th class="text-center">Opens</th>
+    <th class="text-center">Raw clicks</th>
+    <th class="text-center">Uniq. clicks</th>
+    <th class="text-center">Signups</th>
+    <th class="text-center">Orders</th>
+    <th class="text-end">&nbsp;</th>
+  </tr>
+  <% @affiliate_campaigns.each do |campaign| %>
+    <tr>
+      <td><%= link_to campaign.id, edit_admin_marketing_affiliate_campaign_path(campaign) %></td>
+      <td><%= link_to campaign.affiliate, admin_system_affiliate_path(campaign.affiliate) %></td>
+      <td><%= campaign.name %></td>
+      <td class="text-center">$<%= campaign.signup_commission %></td>
+      <td class="text-center"><%= campaign.sale_commission %>%</td>
+      <td class="text-center"><%= number_with_delimiter campaign.opens %></td>
+      <td class="text-center"><%= number_with_delimiter campaign.raw_clicks %></td>
+      <td class="text-center"><%= number_with_delimiter campaign.unique_clicks %></td>
+      <td class="text-center"><%= number_with_delimiter campaign.signups %></td>
+      <td class="text-center"><%= number_with_delimiter campaign.orders %></td>
+      <td class="actions text-end">
+        <%= row_icon_link :edit, edit_admin_marketing_affiliate_campaign_path(campaign) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", id: campaign.id},
+                    method: :delete,
+                    data: {confirm: "Are you sure?"} %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @affiliate_campaigns %>
+
+
+<% content_for :title do %>
+  Affiliate Campaigns
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Marketing</a></li>
+  <li class="active">Affiliate Campaigns</li>
+<% end %>

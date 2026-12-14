@@ -1,0 +1,64 @@
+<%= link_to new_admin_marketing_email_blast_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
+  <i class="fa fa-plus"></i> New email blast
+<% end %>
+
+<h2><i class="fa fa-bolt"></i> Email Blasts</h2>
+
+<%= will_paginate @email_blasts %>
+<table class="table table-striped table-sm">
+  <tr>
+    <th>Scheduled time</th>
+    <th>Title</th>
+    <th>Email List</th>
+    <th>Sent</th>
+    <th>Opens</th>
+    <th>Clicks</th>
+    <th>Bounces</th>
+    <th>Sales</th>
+    <th>Status</th>
+    <th>&nbsp;</th>
+  </tr>
+  <% @email_blasts.each do |blast| %>
+    <tr>
+      <td class="light"><%= systime_short blast.scheduled_time %></td>
+      <td><%= link_to blast.title, edit_admin_marketing_email_blast_path(blast) %></td>
+      <td><%= link_to blast.email_list, edit_admin_marketing_email_list_path(blast.email_list) %></td>
+      <td><%= blast.sent %></td>
+      <td><%= blast.opens %></td>
+      <td><%= blast.clicks %></td>
+      <td><%= blast.bounces %></td>
+      <td><%= blast.sales %></td>
+      <td>
+        <% if blast.dispatched? %>
+          <span class="badge text-bg-warning">dispatched</span>
+        <% elsif blast.approved? %>
+          <span class="badge text-bg-success">approved</span>
+        <% else %>
+          <span class="badge text-bg-secondary">pending</span>
+        <% end %>
+      </td>
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_marketing_email_blast_path(blast) %>
+        <% unless blast.dispatched? %>
+          <%= row_icon_link :delete,
+                      {action: "destroy", id: blast.id},
+                      method: :delete,
+                      data: {confirm: "Are you sure?"} %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @email_blasts %>
+
+
+<% content_for :title do %>
+  Email Blasts
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Marketing</a></li>
+  <li class="active">Email Blasts</li>
+<% end %>

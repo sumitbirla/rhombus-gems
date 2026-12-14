@@ -1,0 +1,77 @@
+<div class="float-end d-flex gap-2 align-items-center">
+  <form action="" method="get" id="list-form" data-autosubmit>
+    <%= hidden_field_tag :q, params[:q], id: nil if params[:q].present? %>
+    <select name="email_list_id" class="form-select form-select-sm w-auto" aria-label="Email list">
+      <option value="">All lists</option>
+      <%= options_from_collection_for_select(EmailList.order(:name), :id, :name, params[:email_list_id]) %>
+    </select>
+  </form>
+  <%= link_to new_admin_marketing_email_subscriber_path, class: 'btn btn-sm btn-primary text-nowrap' do %>
+    <i class="fa fa-plus"></i> New subscriber
+  <% end %>
+</div>
+
+<h2><i class="fa fa-envelope-open-text"></i> Email subscribers</h2>
+<hr>
+
+<%= render "admin/shared/search_results_header", object: @email_subscribers %>
+
+<%= will_paginate @email_subscribers %>
+<table class="table table-striped table-sm">
+  <thead>
+  <tr>
+    <th>Email</th>
+    <th>Status</th>
+    <th class="text-end">Bounces</th>
+    <th>Signed up</th>
+    <th>Last seen</th>
+    <th class="actions"></th>
+  </tr>
+  </thead>
+  <tbody>
+  <% @email_subscribers.each do |subscriber| %>
+    <tr>
+      <td class="admin-break"><%= link_to subscriber.email, edit_admin_marketing_email_subscriber_path(subscriber) %></td>
+      <td class="text-nowrap">
+        <% if subscriber.reported_spam %>
+          <span class="badge text-bg-danger">Reported spam</span>
+        <% end %>
+        <% if subscriber.opted_out %>
+          <span class="badge text-bg-secondary">Opted out</span>
+        <% end %>
+        <% unless subscriber.reported_spam || subscriber.opted_out %>
+          <span class="badge text-bg-success">Subscribed</span>
+        <% end %>
+      </td>
+      <td class="text-end <%= 'text-danger fw-semibold' if subscriber.bounces.to_i > 0 %>">
+        <%= subscriber.bounces.to_i > 0 ? subscriber.bounces : tag.span("0", class: "light") %>
+      </td>
+      <td class="text-nowrap" title="<%= systime subscriber.created_at %>"><%= subscriber.created_at.to_date.then { |d| d.year == Date.current.year ? d.strftime("%b %-d") : d.strftime("%b %-d, %Y") } %></td>
+      <td class="text-nowrap">
+        <% if subscriber.last_seen %>
+          <span title="<%= systime subscriber.last_seen %>"><%= time_ago_in_words subscriber.last_seen %> ago</span>
+        <% else %>
+          <span class="light">Never</span>
+        <% end %>
+      </td>
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_marketing_email_subscriber_path(subscriber) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", id: subscriber.id},
+                    method: :delete,
+                    data: {confirm: "Delete subscriber #{subscriber.email}?"} %>
+      </td>
+    </tr>
+  <% end %>
+  </tbody>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @email_subscribers %>
+
+
+<% content_for :title, "Email subscribers" %>
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Marketing</a></li>
+  <li class="active">Subscribers</li>
+<% end %>
