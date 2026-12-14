@@ -1,0 +1,56 @@
+<%= link_to new_admin_system_domain_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
+  <i class="fa fa-plus"></i> New domain
+<% end %>
+
+<h2><i class="fa-solid fa-earth-americas"></i> Domains</h2>
+<hr>
+
+<%= will_paginate @brands %>
+<table class="table table-striped table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Website</th>
+    <th>Data1</th>
+    <th>Data2</th>
+    <th>Default?</th>
+    <th class="actions">&nbsp;</th>
+  </tr>
+  <% @domains.each do |domain| %>
+    <tr>
+      <td><%= domain.id %></td>
+      <td><%= link_to domain.name, edit_admin_system_domain_path(domain) %></td>
+      <td><%= link_to domain.url, domain.url %></td>
+      <td><%= domain.data1 %></td>
+      <td><%= domain.data2 %></td>
+      <td>
+        <% if domain.default %>
+          <span class="badge text-bg-success">default</span>
+        <% end %>
+      </td>
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_system_domain_path(domain) %>
+        <% unless domain.default %>
+          <%= row_icon_link :delete,
+                      {action: "destroy", id: domain.id},
+                      method: :delete,
+                      data: {confirm: "Are you sure?"} %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+
+<%= render 'admin/shared/table_summary', data: @domains %>
+
+
+<% content_for :title do %>
+  Domains
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">System</a></li>
+  <li class="active">Domains</li>
+<% end %>

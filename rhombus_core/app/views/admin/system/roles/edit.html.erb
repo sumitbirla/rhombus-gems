@@ -1,0 +1,81 @@
+<h2><i class="fa fa-sitemap"></i> <%= @role.name %></h2>
+
+<hr/>
+
+<%= simple_form_for([:admin, :system, @role], admin_layout: :vertical, html: { class: "admin-edit" }) do |f| %>
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="card mb-4">
+    <div class="card-header">Role</div>
+    <div class="card-body row g-3 align-items-end">
+      <div class="col-md-4"><%= f.input :name, wrapper_html: { class: "mb-0" } %></div>
+      <div class="col-md-5"><%= f.input :landing_page, wrapper_html: { class: "mb-0" }, placeholder: "Blank for the dashboard" %></div>
+      <div class="col-auto"><%= f.input :default, label: "Default", wrapper_html: { class: "mb-0" } %></div>
+      <div class="col-auto"><%= f.input :super_user, label: "Super user", wrapper_html: { class: "mb-0" } %></div>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">Permissions</div>
+    <div class="card-body admin-permissions">
+  <%
+    prev_section = ''
+    prev_resource = ''
+
+    Permission.order(:section, :resource).each do |permission|
+
+      checked = ''
+      perm_exists = @role.role_permissions.find { |rp| rp.permission_id == permission.id }
+      checked = 'checked' if perm_exists
+
+      if permission.section != prev_section %>
+
+      <% if prev_section != '' %>
+        </table>
+      <% end %>
+      <h3 class="h6 mt-3"><%= permission.section.titlecase %></h3>
+      <table class="table table-sm summary">
+    <% end
+
+       if permission.resource != prev_resource %>
+
+      <% if prev_resource != '' && permission.section == prev_section %>
+        </td></tr>
+      <% end %>
+      <tr>
+        <td width="180"><%= permission.resource.titlecase %></td>
+        <td>
+    <% end %>
+    <label class="form-check form-check-inline mb-0">
+      <input type="checkbox" name="permission_ids[]" value="<%= permission.id %>" <%= checked %> class="form-check-input">
+      <span class="form-check-label"><%= permission.action %></span>
+    </label>
+  <%
+    prev_section = permission.section
+    prev_resource = permission.resource
+    end %>
+  </td>
+  </tr>
+  </table>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_roles_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
+
+
+
+<% content_for :title do %>
+  Roles: <%= @role.name %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">System</a></li>
+  <li><%= link_to "Roles", admin_system_roles_path %></li>
+  <li class="active"><%= @role.name %></li>
+<% end %>

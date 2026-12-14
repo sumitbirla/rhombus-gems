@@ -1,0 +1,830 @@
+/*
+ * Admin backend theme, on top of Bootstrap 5.3.
+ * Light and dark come from Bootstrap's data-bs-theme; everything here uses its
+ * CSS variables so both work.
+ */
+
+:root,
+[data-bs-theme="light"] {
+  --admin-topbar-height: 3.5rem;
+  --admin-sidebar-width: 15.5rem;
+  --admin-body-bg: #f4f6f9;
+  --admin-surface: #ffffff;
+  --admin-sidebar-bg: #ffffff;
+  --admin-sidebar-color: #4b5563;
+  --admin-sidebar-hover-bg: #f1f3f7;
+  --admin-sidebar-active-bg: rgba(var(--bs-primary-rgb), 0.1);
+  --admin-sidebar-active-color: var(--bs-primary);
+  --admin-highlight-row: #fff1f1;
+  --admin-row-stripe: #f7f9fb;
+  --admin-row-hover: #eef2f7;
+  --bs-body-font-size: 0.875rem;
+  --admin-focus-border: rgba(var(--bs-primary-rgb), 0.55);
+  --admin-focus-ring: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.18);
+}
+
+/* Slightly rounder corners everywhere (cards, fields, buttons, tables). */
+:root,
+[data-bs-theme] {
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-sm: 0.375rem;
+  --bs-border-radius-lg: 0.625rem;
+}
+
+[data-bs-theme="dark"] {
+  --admin-body-bg: #12151a;
+  --admin-surface: #1b1f26;
+  --admin-sidebar-bg: #171a20;
+  --admin-sidebar-color: #aeb4be;
+  --admin-sidebar-hover-bg: #222731;
+  --admin-sidebar-active-bg: rgba(var(--bs-primary-rgb), 0.2);
+  --admin-sidebar-active-color: #8bb9fe;
+  --admin-highlight-row: #3a2326;
+  --admin-row-stripe: #1f242c;
+  --admin-row-hover: #272d37;
+  --bs-body-bg: #12151a;
+}
+
+body.admin,
+body.admin-dialog {
+  background-color: var(--admin-body-bg);
+  font-size: var(--bs-body-font-size);
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  height: var(--admin-topbar-height);
+  background-color: var(--admin-surface);
+}
+
+.admin-brand {
+  font-weight: 600;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-env {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.admin-topbar-toggle {
+  color: var(--bs-body-color);
+  font-size: 1.1rem;
+}
+
+.admin-topbar .nav-link {
+  color: var(--bs-secondary-color);
+}
+
+.admin-topbar .nav-link:hover,
+.admin-topbar .nav-link:focus {
+  color: var(--bs-body-color);
+}
+
+#domain-selector {
+  min-width: 7.5rem;
+  max-width: 14rem;
+}
+
+.admin-search {
+  position: relative;
+  align-items: center;
+  flex: 0 1 22rem;
+}
+
+.admin-search > i {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--bs-secondary-color);
+  pointer-events: none;
+}
+
+.admin-search .form-control {
+  padding-left: 2.1rem;
+  background-color: var(--bs-tertiary-bg);
+  border-color: transparent;
+}
+
+.admin-search .form-control:focus {
+  background-color: var(--bs-body-bg);
+  border-color: var(--bs-primary-border-subtle);
+}
+
+/* ------------------------------------------------------------------ shell */
+
+.admin-shell {
+  display: flex;
+  min-height: calc(100vh - var(--admin-topbar-height));
+}
+
+.admin-main {
+  flex: 1 1 auto;
+  min-width: 0; /* let wide tables scroll instead of stretching the page */
+  padding: 1.25rem 1.5rem 2.5rem;
+}
+
+/* ---------------------------------------------------------------- sidebar */
+
+.admin-sidebar {
+  flex: 0 0 var(--admin-sidebar-width);
+  width: var(--admin-sidebar-width);
+  position: sticky;
+  top: var(--admin-topbar-height);
+  height: calc(100vh - var(--admin-topbar-height));
+  overflow-y: auto;
+  background-color: var(--admin-sidebar-bg);
+  border-right: 1px solid var(--bs-border-color);
+  padding: 0.75rem 0;
+}
+
+#side-menu {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  padding: 0 0.5rem;
+  margin: 0;
+  list-style: none;
+}
+
+#side-menu > li > a,
+#side-menu .nav-second-level > li > a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--bs-border-radius);
+  color: var(--admin-sidebar-color);
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+#side-menu > li > a {
+  font-weight: 500;
+}
+
+#side-menu > li > a > i:first-child {
+  width: 1.25rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+#side-menu a:hover {
+  background-color: var(--admin-sidebar-hover-bg);
+  color: var(--bs-body-color);
+}
+
+#side-menu a.current {
+  background-color: var(--admin-sidebar-active-bg);
+  color: var(--admin-sidebar-active-color);
+  font-weight: 600;
+}
+
+/* Section chevron. The old markup's <span class="fa arrow"> is replaced by ::after. */
+#side-menu > li > a .arrow {
+  display: none;
+}
+
+#side-menu > li > a[aria-expanded]::after {
+  content: "\f054"; /* chevron-right */
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.65rem;
+  margin-left: auto;
+  transition: transform 0.15s ease;
+  opacity: 0.6;
+}
+
+#side-menu > li.open > a[aria-expanded]::after {
+  transform: rotate(90deg);
+}
+
+#side-menu .nav-second-level {
+  display: none;
+  flex-direction: column;
+  list-style: none;
+  margin: 0.15rem 0 0.4rem;
+  padding: 0 0 0 1.85rem;
+}
+
+#side-menu > li.open > .nav-second-level {
+  display: flex;
+}
+
+#side-menu .nav-second-level > li > a {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* Below lg the sidebar slides in over the page. */
+.admin-backdrop {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    position: fixed;
+    left: 0;
+    z-index: 1040;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: var(--bs-box-shadow);
+  }
+
+  .sidebar-open .admin-sidebar {
+    transform: none;
+  }
+
+  .sidebar-open .admin-backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--admin-topbar-height) 0 0 0;
+    z-index: 1035;
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  .admin-main {
+    padding: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------ breadcrumbs */
+
+.admin-main .breadcrumb {
+  font-size: 0.8125rem;
+  margin-bottom: 1rem;
+}
+
+/* Views render plain <li>; style them like .breadcrumb-item. */
+.admin-main .breadcrumb > li + li {
+  padding-left: var(--bs-breadcrumb-item-padding-x);
+}
+
+.admin-main .breadcrumb > li + li::before {
+  float: left;
+  padding-right: var(--bs-breadcrumb-item-padding-x);
+  color: var(--bs-breadcrumb-divider-color);
+  content: var(--bs-breadcrumb-divider, "/");
+}
+
+.admin-main .breadcrumb > li.active {
+  color: var(--bs-secondary-color);
+}
+
+.admin-main .breadcrumb a {
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------- page content */
+
+.admin-main h1,
+.admin-main h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.admin-main h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.admin-main > hr:first-of-type {
+  opacity: 0.1;
+}
+
+.card {
+  --bs-card-bg: var(--admin-surface);
+  --bs-card-border-color: var(--bs-border-color);
+  --bs-card-cap-bg: transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.card > .card-header {
+  font-weight: 600;
+}
+
+.table {
+  --bs-table-bg: var(--admin-surface);
+  font-size: var(--bs-body-font-size);
+}
+
+/* Sortable column headers (sortable helper adds .current.asc / .current.desc). */
+th .current::after {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.7em;
+  margin-left: 0.35em;
+}
+
+th .current.asc::after { content: "\f0de"; }
+th .current.desc::after { content: "\f0dd"; }
+
+.pagination {
+  margin: 0;
+}
+
+/* simple_form marks required fields with <abbr title="required">*</abbr>. */
+label abbr[title="required"] {
+  color: var(--bs-danger);
+  text-decoration: none;
+  border: 0;
+  cursor: default;
+}
+
+/* ------------------------------------------- app classes used in the views */
+
+.light { color: var(--bs-secondary-color); }
+.numeric { width: 100px; }
+.short { width: 10%; }
+.icon-success { color: var(--bs-success); }
+.icon-danger { color: var(--bs-danger); }
+
+table.summary > tbody > tr > td:nth-child(1) {
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-align: right;
+  padding-right: 12px;
+  color: var(--bs-secondary-color);
+  background-color: var(--bs-tertiary-bg);
+  white-space: nowrap;
+}
+
+form.categories ul { list-style-type: none; }
+form.categories li { margin: 5px; }
+
+.order-item-thumbnail {
+  display: inline-block;
+  width: 50px;
+  height: 50px;
+  text-align: center;
+  margin-right: 8px;
+}
+
+.date-field { max-width: 11rem; }
+.datetime-field { max-width: 14rem; }
+
+/* ---------------------------------------------- rich text (Trix editor) */
+
+.rich-text trix-toolbar {
+  margin-bottom: 0.35rem;
+}
+
+.rich-text trix-toolbar .trix-button-group {
+  border-color: var(--bs-border-color);
+  margin-bottom: 0.25rem;
+}
+
+.rich-text trix-toolbar .trix-button {
+  border-bottom-color: var(--bs-border-color);
+}
+
+/* No upload backend, so no attach button. */
+.rich-text trix-toolbar .trix-button-group--file-tools {
+  display: none;
+}
+
+.rich-text trix-editor.form-control {
+  min-height: 12rem;
+  height: auto;
+  overflow-y: auto;
+}
+
+.rich-text trix-editor:empty:not(:focus)::before {
+  color: var(--bs-secondary-color);
+}
+
+/* Trix's toolbar icons are dark SVGs; invert them on the dark theme. */
+[data-bs-theme="dark"] .rich-text trix-toolbar .trix-button {
+  background-color: var(--bs-tertiary-bg);
+}
+
+[data-bs-theme="dark"] .rich-text trix-toolbar .trix-button--icon::before {
+  filter: invert(1);
+}
+
+[data-bs-theme="dark"] .rich-text trix-toolbar .trix-button.trix-active {
+  background-color: var(--bs-secondary-bg);
+}
+
+/* ------------------------------------------------- Tom Select, dark theme */
+
+[data-bs-theme="dark"] .ts-control,
+[data-bs-theme="dark"] .ts-dropdown,
+[data-bs-theme="dark"] .ts-control input {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border-color: var(--bs-border-color);
+}
+
+[data-bs-theme="dark"] .ts-dropdown .active {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+}
+
+/* -------------------------------------------------- image viewer (lightbox) */
+
+.admin-lightbox .modal-body {
+  background: #111;
+  min-height: 10rem;
+}
+
+.admin-lightbox-image {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+.admin-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+}
+
+.admin-lightbox-nav:hover { background: rgba(0, 0, 0, 0.7); }
+.admin-lightbox-nav.prev { left: 0.75rem; }
+.admin-lightbox-nav.next { right: 0.75rem; }
+
+/* ------------------------------------------------------------ login page */
+
+.admin-dialog-main {
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 12vh 1rem 2rem;
+}
+
+.admin-dialog-brand {
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ------------------------------------------------------ cards and widgets */
+
+/* Coloured card headers (the old panel-success etc.): <div class="card card-success"> */
+.card-primary > .card-header { background-color: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); }
+.card-success > .card-header { background-color: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.card-info > .card-header { background-color: var(--bs-info-bg-subtle); color: var(--bs-info-text-emphasis); }
+.card-warning > .card-header { background-color: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+.card > .table, .card > .table-responsive > .table { margin-bottom: 0; }
+.admin-main .card > a { text-decoration: none; }
+
+/* Form fields that views write without Bootstrap's own classes (select_tag,
+   text_field_tag, class="date-field" ...), styled like small .form-select /
+   .form-control. Tom Select and Trix draw their own inner fields. */
+.admin-main :is(select, textarea, input:is([type=text], [type=search], [type=number], [type=numeric], [type=email], [type=tel], [type=url], [type=date], [type=datetime-local], [type=time], [type=password], :not([type]))):not(.form-control, .form-select, .form-control-plaintext, .form-check-input, .btn, .trix-input, .ts-wrapper *, .ts-dropdown *, trix-toolbar *) {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+}
+.admin-main select:not(.form-select, .ts-wrapper *) { padding-right: 1.75rem; }
+.admin-main :is(select, textarea, input):not(.form-control, .form-select, .form-control-plaintext, .form-check-input, .btn, .ts-wrapper *, .ts-dropdown *):focus {
+  border-color: var(--admin-focus-border);
+  outline: 0;
+  box-shadow: var(--admin-focus-ring);
+}
+
+/* table[data-sortable] (enhance/sortable_tables.js) */
+.sortable-header { cursor: pointer; user-select: none; white-space: nowrap; }
+.sortable-header::after { content: "\f0dc"; font: var(--fa-font-solid); margin-left: 0.35em; opacity: 0.3; }
+.sortable-header[aria-sort="ascending"]::after { content: "\f0de"; opacity: 0.8; }
+.sortable-header[aria-sort="descending"]::after { content: "\f0dd"; opacity: 0.8; }
+
+/* [data-sparkline] (enhance/sparklines.js) */
+.sparkline { vertical-align: middle; overflow: visible; }
+.sparkline-line { fill: none; stroke: var(--bs-primary); stroke-width: 1.25; stroke-linejoin: round; }
+.sparkline-area { fill: var(--bs-primary); opacity: 0.12; }
+.sparkline-dot { fill: var(--bs-danger); }
+
+/* sales-chart controller */
+.sales-chart { position: relative; height: 320px; }
+
+/* ------------------------------------------------------------ focus rings */
+
+/* One focus ring for every field and button. */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--admin-focus-border);
+  box-shadow: var(--admin-focus-ring);
+}
+
+.btn { --bs-btn-focus-box-shadow: var(--admin-focus-ring); }
+.btn-sm { --bs-btn-border-radius: var(--bs-border-radius-sm); }
+.form-control-sm, .form-select-sm { border-radius: var(--bs-border-radius-sm); }
+
+/* ----------------------------------------------------------- page header */
+
+.admin-main > h2 {
+  margin-bottom: 0.9rem;
+  letter-spacing: -0.01em;
+}
+
+.admin-main > h2 > i:first-child {
+  color: var(--bs-secondary-color);
+  font-size: 0.85em;
+  margin-right: 0.15em;
+}
+
+.admin-main > h2 + hr {
+  margin: 0 0 1.25rem;
+  opacity: 0.1;
+}
+
+/* The "+ New ..." button is the page's main action: solid, not outlined. */
+.admin-main .btn-outline-secondary:has(> .fa-plus) {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #0b5ed7;
+  --bs-btn-hover-border-color: #0a58ca;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #0a58ca;
+  --bs-btn-active-border-color: #0a53be;
+}
+
+/* Links: coloured, underlined only on hover. */
+.admin-main :is(h1, h2, h3, h4, .table, .table-summary, dl, .card-header, .list-group) a:not(.btn) {
+  text-decoration: none;
+}
+
+.admin-main :is(h1, h2, h3, h4, .table td, .table-summary, dl, .card-header) a:not(.btn):hover {
+  text-decoration: underline;
+}
+
+.admin-main :is(h2, h3) > a {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  margin-left: 0.5rem;
+}
+
+/* ---------------------------------------------------------------- tables */
+
+/* A list reads as one white rounded surface, with a soft row hover. */
+.admin-main .table {
+  --bs-table-border-color: var(--bs-border-color-translucent);
+  --bs-table-striped-bg: var(--admin-row-stripe);
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-main .card > .table,
+.admin-main .card > .table-responsive > .table,
+.admin-main .table .table {
+  border-width: 0; /* not `border: 0`, which resets the colour that row lines inherit */
+  border-radius: 0;
+}
+
+.admin-main .table > :is(thead, tbody, tfoot) > tr > * {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  vertical-align: middle;
+}
+
+.admin-main .table > :last-child > tr:last-child > * {
+  border-bottom-width: 0;
+}
+
+/* Most lists write their header row as plain <tr><th>, without <thead>. */
+.admin-main .table > thead > tr > th,
+.admin-main .table > tbody > tr:first-child > th {
+  --bs-table-bg-type: var(--bs-tertiary-bg);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--bs-secondary-color);
+}
+
+.admin-main .table th a {
+  color: inherit;
+}
+
+.admin-main .table th a:hover {
+  color: var(--bs-body-color);
+}
+
+.admin-main .table:not(.summary) > tbody > tr:hover > td {
+  --bs-table-bg-state: var(--admin-row-hover);
+}
+
+/* Selected rows in lists with .multiselect check boxes. */
+.admin-main .table > tbody > tr.highlight > td {
+  --bs-table-bg-state: var(--admin-highlight-row);
+}
+
+/* Row actions: one quiet line at the right; delete turns red on hover. */
+.admin-main .table td.actions {
+  white-space: nowrap;
+  text-align: right;
+  font-size: 0.8125rem;
+}
+
+.admin-main .table td.actions a:not(.btn) {
+  color: var(--bs-secondary-color);
+}
+
+.admin-main .table td.actions a:not(.btn):hover {
+  color: var(--bs-link-color);
+}
+
+.admin-main .table td.actions a[data-method="delete"]:hover {
+  color: var(--bs-danger);
+}
+
+/* Edit / delete as icons (HtmlHelper#row_icon_link): a comfortable hit area,
+   tooltip from the title. */
+.admin-main .table a.admin-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.5rem;
+  border-radius: var(--bs-border-radius-sm);
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+}
+.admin-main .table a.admin-row-icon + a.admin-row-icon { margin-left: 0.125rem; }
+.admin-main .table a.admin-row-icon:hover,
+.admin-main .table a.admin-row-icon:focus-visible {
+  color: var(--bs-link-color);
+  background: var(--bs-secondary-bg);
+}
+.admin-main .table a.admin-row-delete:hover,
+.admin-main .table a.admin-row-delete:focus-visible {
+  color: var(--bs-danger);
+  background: var(--bs-danger-bg-subtle);
+}
+
+/* "N records | CSV" under a list. */
+.table-summary {
+  color: var(--bs-secondary-color);
+  font-size: 0.8125rem;
+  margin-top: -0.25rem;
+}
+
+.admin-main .pagination {
+  --bs-pagination-font-size: 0.8125rem;
+  --bs-pagination-padding-x: 0.65rem;
+  --bs-pagination-padding-y: 0.3rem;
+}
+
+/* The pager's <ul> carries .mb-0, so the gap goes on its <nav>. */
+.admin-main nav[aria-label="Pagination"] {
+  margin-bottom: 0.75rem;
+}
+
+/* ---------------------------------------------------------------- badges */
+
+/* Soft pills instead of solid blocks of colour. */
+.admin-main .badge {
+  font-weight: 600;
+  padding: 0.35em 0.7em;
+  border-radius: 50rem;
+}
+
+.admin-main .badge.text-bg-primary { background-color: var(--bs-primary-bg-subtle) !important; color: var(--bs-primary-text-emphasis) !important; }
+.admin-main .badge.text-bg-success { background-color: var(--bs-success-bg-subtle) !important; color: var(--bs-success-text-emphasis) !important; }
+.admin-main .badge.text-bg-info { background-color: var(--bs-info-bg-subtle) !important; color: var(--bs-info-text-emphasis) !important; }
+.admin-main .badge.text-bg-warning { background-color: var(--bs-warning-bg-subtle) !important; color: var(--bs-warning-text-emphasis) !important; }
+.admin-main .badge.text-bg-danger { background-color: var(--bs-danger-bg-subtle) !important; color: var(--bs-danger-text-emphasis) !important; }
+.admin-main .badge.text-bg-secondary,
+.admin-main .badge.text-bg-light { background-color: var(--bs-secondary-bg) !important; color: var(--bs-secondary-color) !important; }
+
+/* ----------------------------------------------------------------- forms */
+
+.admin-main .col-form-label,
+.admin-main .form-label {
+  color: var(--bs-secondary-color);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Keep plain forms from stretching across a wide screen. */
+.admin-main form:has(.col-form-label):not(:has(table)) {
+  max-width: 68rem;
+}
+
+.admin-main .form-text {
+  font-size: 0.75rem;
+}
+
+.admin-main .nav-tabs {
+  margin-bottom: 1.25rem;
+}
+
+.admin-main .nav-tabs .nav-link:not(.active) {
+  color: var(--bs-secondary-color);
+}
+
+/* Pills and tabs whose links were written without .nav-link. */
+.admin-main :is(.nav-pills, .nav-tabs) > li > a:not(.nav-link) {
+  display: block;
+  padding: var(--bs-nav-link-padding-y) var(--bs-nav-link-padding-x);
+  border-radius: var(--bs-border-radius);
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+}
+
+.admin-main :is(.nav-pills, .nav-tabs) > li > a:not(.nav-link):hover {
+  background-color: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+.admin-main .nav-pills > li.active > a:not(.nav-link) {
+  background-color: var(--admin-sidebar-active-bg);
+  color: var(--admin-sidebar-active-color);
+  font-weight: 600;
+}
+
+/* My account (admin/account/show) */
+.admin-account { max-width: 56rem; }
+.admin-account-rename > summary { list-style: none; }
+.admin-account-rename > summary::-webkit-details-marker { display: none; }
+.admin-account-rename[open] > summary { display: none; }
+
+/* Card-based edit forms (admin/system/*/edit): labels above fields, grouped in cards. */
+.admin-main form.admin-edit { max-width: 76rem; }
+.admin-main form.admin-edit.admin-edit-narrow { max-width: 48rem; }
+.admin-permissions > h3:first-child { margin-top: 0 !important; }
+.admin-permissions .table:last-child { margin-bottom: 0; }
+
+/* Compact timestamps (systime_short): one line, full time on hover. */
+.admin-time { white-space: nowrap; }
+.admin-time[title] { cursor: help; text-decoration: none; }
+
+/* Read-only detail cards beside an edit form: fixed label column, values top-aligned. */
+.admin-main table.admin-details { table-layout: fixed; }
+.admin-main table.admin-details > tbody > tr > td { padding: 0.3rem 0.75rem; vertical-align: top; }
+.admin-main table.admin-details > tbody > tr > td:nth-child(1) { width: 9.5rem; padding-top: 0.4rem; }
+.admin-main table.admin-details > tbody > tr:last-child > td { border-bottom: 0; }
+.admin-mono { font-family: var(--bs-font-monospace); font-size: 0.8125rem; }
+.admin-break { overflow-wrap: anywhere; }
+.admin-main table.admin-details.admin-details-narrow > tbody > tr > td:nth-child(1) { width: 8.5rem; }
+.admin-main .card-body > :last-child { margin-bottom: 0; }
+
+/* Card-based edit forms, condensed like the details cards beside them. */
+.admin-main form.admin-edit .card-body.row.g-3 { --bs-gutter-y: 0.75rem; }
+/* The vertical wrapper adds mb-3, which beats the views' mb-0 in Bootstrap's
+   order; in a card grid the row gutter alone should space the fields, whether
+   the field is a grid column itself or sits inside one. */
+.admin-main form.admin-edit .card-body.row > .mb-3,
+.admin-main form.admin-edit .card-body.row > [class*="col"] > .mb-3 { margin-bottom: 0 !important; }
+.admin-main form.admin-edit .form-label { margin-bottom: 0.25rem; }
+.admin-main form.admin-edit .date-field { max-width: none; }
+
+/* Settings list: one card per section; key column fixed, secrets masked. */
+.admin-main table.admin-settings { table-layout: fixed; }
+.admin-main table.admin-settings > tbody > tr > td { vertical-align: top; padding-top: 0.4rem; padding-bottom: 0.4rem; }
+.admin-main table.admin-settings td.admin-settings-key { width: 32%; font-weight: 500; }
+.admin-main table.admin-settings td.actions { width: 4.5rem; }
+.admin-main table.admin-settings > tbody > tr:last-child > td { border-bottom: 0; }
+.admin-secret > summary { cursor: pointer; list-style: none; display: inline; }
+.admin-secret > summary::-webkit-details-marker { display: none; }
+.admin-secret[open] > summary { display: none; }
+.admin-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.admin-main td.admin-printer-name { max-width: 22rem; }
+.admin-main td.admin-event-data { max-width: 24rem; }
+
+/* ----------------------------------------------------------------- print */
+
+@media print {
+  .admin-topbar,
+  .admin-sidebar,
+  .admin-backdrop,
+  .breadcrumb,
+  table .actions,
+  .pagination,
+  .btn,
+  button {
+    display: none !important;
+  }
+
+  body.admin { background: #fff; }
+  .admin-main { padding: 0; }
+  .col-md-4, .col-md-6 { width: 50%; }
+}

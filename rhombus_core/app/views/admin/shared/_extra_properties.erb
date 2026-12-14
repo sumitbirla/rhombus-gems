@@ -1,0 +1,13 @@
+<% if object.extra_properties.length > 0 %>
+  <div class="card mb-4">
+    <div class="card-header">Extra properties</div>
+    <table class="table table-sm summary admin-details mb-0">
+      <tbody>
+        <% object.extra_properties.each do |ep| %>
+          <%# Names and values can be long unbroken strings (keys, URLs): let them wrap. %>
+          <%= admin_detail_row(tag.div(ep.name, class: "admin-break text-wrap"), (simple_format(ep.value, { class: "admin-break" }, wrapper_tag: "div") if ep.value.present?)) %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

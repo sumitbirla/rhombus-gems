@@ -1,0 +1,49 @@
+<h2><i class="fa-solid fa-earth-americas"></i> <%= @domain.name %></h2>
+<hr/>
+
+<%= simple_form_for [:admin, :system, @domain], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="card mb-4">
+    <div class="card-header">Domain</div>
+    <div class="card-body row g-3">
+      <%= f.input :name, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :url, label: "URL", wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :data1, label: "Data 1", wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :data2, label: "Data 2", wrapper_html: { class: "col-md-6 mb-0" } %>
+      <div class="col-12">
+        <% if @domain.persisted? && @domain.default_was %>
+          <div class="form-text mt-0">
+            <span class="badge text-bg-success">Default</span>
+            &nbsp;This is the default domain. To change it, mark another domain as the default.
+          </div>
+        <% else %>
+          <% current_default = Domain.find_by(default: true) %>
+          <%= f.input :default, label: "Default domain", wrapper_html: { class: "mb-0" },
+                      hint: (current_default ? "If ticked, replaces #{current_default.name} as the default." : nil) %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_domains_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
+
+
+<% content_for :title do %>
+  Domains: <%= @domain.name %>
+<% end %>
+
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">System</a></li>
+  <li><%= link_to "Domains", admin_system_domains_path %></li>
+  <li class="active"><%= @domain.name %></li>
+<% end %>
+
+

@@ -1,0 +1,106 @@
+<%
+  site_name = Cache.setting(Rails.configuration.domain_id, :system, "Website Name")
+  modules = Rails.configuration.modules
+  # Module menus, in sidebar order: [module, permission, partial in admin/shared].
+  menus = [[:astrology, "Astrology", "astrology_menu"], [:billing, "Billing", "billing_menu"],
+           [:callcenter, "Call Center", "callcenter_menu"], [:cms, "Web Content", "cms_menu"],
+           [:store, "Store", "store_menu"], [:marketing, "Marketing", "marketing_menu"],
+           [:pbx, "PBX", "pbx_menu"], [:ticketing, "Ticketing", "ticketing_menu"], [:edi, "EDI", "edi_menu"]]
+%>
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <title><%= site_name %>: <%= yield :title %></title>
+  <%= render 'admin/shared/head' %>
+  <%= yield :head %>
+</head>
+
+<body class="admin" data-controller="sidebar">
+<header class="admin-topbar navbar navbar-expand border-bottom">
+  <div class="container-fluid gap-2">
+    <button type="button" class="btn btn-link admin-topbar-toggle d-lg-none" data-action="sidebar#toggle" aria-label="Toggle navigation">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <a class="navbar-brand admin-brand" href="/admin">
+      <%= site_name %>
+      <% unless Rails.env.production? %>
+        <span class="badge text-bg-warning admin-env d-none d-sm-inline-block"><%= Rails.env %></span>
+      <% end %>
+    </a>
+
+    <form action="/admin/search" class="admin-search d-none d-md-flex" role="search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" name="q" id="master-search" class="form-control" placeholder="Search…" value="<%= controller_name == 'search' ? params[:q] : yield(:search_prefix) %>" autofocus>
+    </form>
+
+    <ul class="navbar-nav ms-auto align-items-center gap-1">
+      <% domains = Cache.domains %>
+      <% if domains.length > 1 %>
+        <li class="nav-item">
+          <select name="domain_id" id="domain-selector" class="form-select form-select-sm"
+                  onchange="window.location = '/admin/system/domains/' + this.value + '/set_current'">
+            <% domains.each do |d| %>
+              <option value="<%= d.id %>" <%= "selected" if cookies["domain_id"] == d.id.to_s %>><%= d.name %></option>
+            <% end %>
+          </select>
+        </li>
+      <% end %>
+
+      <li class="nav-item" data-controller="theme">
+        <button type="button" class="btn btn-link nav-link" data-action="theme#toggle" data-theme-target="button" title="Toggle dark mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </li>
+
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="fa-solid fa-circle-user"></i>
+          <span class="d-none d-sm-inline"><%= current_user.try(:name).presence || current_user.try(:email) %></span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="<%= admin_account_path %>"><i class="fa-solid fa-user-gear fa-fw"></i> My account</a></li>
+          <li><a class="dropdown-item" href="/admin/clear_cache"><i class="fa-solid fa-broom fa-fw"></i> Clear cache</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="<%= admin_logout_path %>"><i class="fa-solid fa-right-from-bracket fa-fw"></i> Log out</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<div class="admin-shell">
+  <nav class="admin-sidebar" data-sidebar-target="panel" aria-label="Main menu">
+    <form action="/admin/search" class="admin-search d-md-none m-3" role="search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" name="q" class="form-control" placeholder="Search…">
+    </form>
+
+    <ul class="nav" id="side-menu">
+      <li><a href="<%= current_user.role.landing_page.presence || admin_root_path %>" data-exact><i class="fa-solid fa-gauge fa-fw"></i> Dashboard</a></li>
+
+      <% menus.each do |mod, permission, partial| %>
+        <%= render "admin/shared/#{partial}" if modules.include?(mod) && current_user.has_any_permission?(permission) %>
+      <% end %>
+      <%= render "admin/shared/system_menu" if current_user.has_any_permission?('System') %>
+      <%= yield :after_menus %>
+    </ul>
+  </nav>
+  <div class="admin-backdrop" data-action="click->sidebar#close"></div>
+
+  <main class="admin-main">
+    <% if content_for?(:breadcrumbs) %>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <%= yield :breadcrumbs %>
+        </ol>
+      </nav>
+    <% end %>
+    <%= render 'admin/shared/error_messages', object: nil %>
+    <%= yield %>
+  </main>
+</div>
+
+<%= render 'admin/shared/print_dialog' %>
+</body>
+</html>

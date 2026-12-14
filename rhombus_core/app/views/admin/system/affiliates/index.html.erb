@@ -1,0 +1,56 @@
+<div class="float-end d-flex gap-2 align-items-center">
+  <form action="" method="get" id="category-form" class="me-3" data-autosubmit>
+    <%= select_tag("c", options_from_collection_for_select(Category.where(entity_type: "affiliate"), :slug, :name, params[:c]), include_blank: '- all affiliates -', class: "form-select form-select-sm w-auto") %>
+  </form>
+  <%= link_to new_admin_system_affiliate_path(c: params[:c]), class: 'btn btn-sm btn-outline-secondary' do %>
+    <i class="fa fa-plus"></i> New affiliate
+  <% end %>
+  <%= link_to admin_system_categories_path(type: :affiliate), class: 'btn btn-sm btn-outline-secondary' do %>
+    <i class="fa fa-list-ul"></i> Setup categories
+  <% end %>
+</div>
+
+<h2><i class="fa fa-rocket"></i> <%= @category.nil? ? "Affiliates" : @category.name %></h2>
+<hr>
+
+<%= render "admin/shared/search_results_header", object: @affiliates %>
+
+<%= will_paginate @affiliates %>
+<table class="table table-striped table-sm">
+  <tr>
+    <th><%= sortable "name" %></th>
+    <th><%= sortable "contact_person" %></th>
+    <th><%= sortable "phone" %></th>
+    <th><%= sortable "city" %></th>
+    <th><%= sortable "created_at" %></th>
+    <th class="actions">&nbsp;</th>
+  </tr>
+  <% @affiliates.each do |affiliate| %>
+    <tr>
+      <td><%= link_to affiliate.name, admin_system_affiliate_path(affiliate) %></td>
+      <td><%= affiliate.contact_person %></td>
+      <td><%= affiliate.phone %></td>
+      <td><%= affiliate.city %>, <%= affiliate.state %></td>
+      <td><%= systime_short affiliate.created_at unless affiliate.created_at.nil? %></td>
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_system_affiliate_path(affiliate) %>
+        <%= row_icon_link :delete, {action: "destroy", id: affiliate.id}, method: :delete, data: {confirm: "Are you sure?"} %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @affiliates %>
+
+
+<% content_for :title do %>
+  Affiliates
+<% end %>
+
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">System</a></li>
+  <li class="active">Affiliates</li>
+<% end %>
+

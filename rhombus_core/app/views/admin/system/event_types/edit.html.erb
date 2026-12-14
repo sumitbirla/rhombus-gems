@@ -1,0 +1,32 @@
+<h2><i class="fa fa-bell"></i> <%= @event_type.persisted? ? @event_type.name : "New event type" %></h2>
+<hr/>
+
+<%= simple_form_for [:admin, :system, @event_type], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="card mb-4">
+    <div class="card-header">Event type</div>
+    <div class="card-body">
+      <%= f.input :name %>
+      <%= f.input :description, as: :text, input_html: { rows: 3 }, wrapper_html: { class: "mb-0" } %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_events_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
+
+
+<% content_for :title do %>
+  New Event Type
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">System</a></li>
+  <li><%= link_to "Events", admin_system_events_path %></li>
+  <li class="active">New Event</li>
+<% end %>

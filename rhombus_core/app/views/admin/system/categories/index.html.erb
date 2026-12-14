@@ -1,0 +1,92 @@
+<%= link_to "new root category", new_admin_system_category_path(type: params[:type]), class: 'btn btn-sm btn-outline-secondary float-end' %>
+<h2><%= params[:type].titlecase %> Categories</h2>
+<hr>
+
+
+<% top_levels = @categories.select { |c| c.parent_id == nil } %>
+<table class="table table-sm">
+  <tr>
+    <th>Sort</th>
+    <th>Name</th>
+    <th>Code</th>
+    <th>Slug</th>
+    <th>Visible</th>
+    <th class="actions">&nbsp;</th>
+  </tr>
+  <% top_levels.each do |cat|
+    children = @categories.select { |c| c.parent_id == cat.id }
+  %>
+
+    <tr class="parent">
+      <td><%= cat.sort %></td>
+      <td><%= cat.name %></td>
+      <td><%= cat.code.presence || '-' %></td>
+      <td><%= cat.slug %></td>
+
+      <td>
+        <% if cat.hidden %>
+          <span class="badge text-bg-warning">no</span>
+        <% else %>
+          <span class="badge text-bg-success">yes</span>
+        <% end %>
+      </td>
+      <td class="actions">
+        <%= link_to "new item", new_admin_system_category_path(type: params[:type], parent_id: cat.id) %> 
+        <%= row_icon_link :edit, edit_admin_system_category_path(cat) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", id: cat.id},
+                    method: :delete,
+                    data: {confirm: "Are you sure?"} %>
+
+      </td>
+    </tr>
+    <% children.each do |child| %>
+      <tr class="child">
+        <td></td>
+        <td> &#8627; <%= child.name %></td>
+        <td><%= child.code.presence || '-' %></td>
+        <td><%= child.slug %></td>
+        <td><%= raw tick !child.hidden %></td>
+        <td class="actions">
+          <%= row_icon_link :edit, edit_admin_system_category_path(child) %>
+          <%= row_icon_link :delete,
+                      {action: "destroy", id: child.id},
+                      method: :delete,
+                      data: {confirm: "Are you sure?"} %>
+
+        </td>
+      </tr>
+
+      <% grandchildren = @categories.select { |c| c.parent_id == child.id } %>
+      <% grandchildren.each do |gchild| %>
+        <tr class="child">
+          <td></td>
+          <td> &nbsp; &nbsp; &nbsp; &#8627; <%= gchild.name %></td>
+          <td><%= gchild.code.presence || '-' %></td>
+          <td><%= gchild.slug %></td>
+          <td><%= raw tick !gchild.hidden %></td>
+          <td class="actions">
+            <%= row_icon_link :edit, edit_admin_system_category_path(gchild) %>
+            <%= row_icon_link :delete,
+                        {action: "destroy", id: gchild.id},
+                        method: :delete,
+                        data: {confirm: "Are you sure?"} %>
+
+          </td>
+        </tr>
+      <% end %>
+    <% end %>
+  <% end %>
+</table>
+
+
+<% content_for :title do %>
+  <%= params[:type].titlecase %> Categories
+<% end %>
+
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Web Content</a></li>
+  <li class="active"><%= params[:type].titlecase %> Categories</li>
+<% end %>

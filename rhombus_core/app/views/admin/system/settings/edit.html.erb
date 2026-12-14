@@ -1,0 +1,35 @@
+<h2><i class="fa-regular fa-square-check"></i> <%= @setting.section %>: <%= @setting.key %></h2>
+<hr/>
+
+<%= simple_form_for [:admin, :system, @setting], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="card mb-4">
+    <div class="card-header">Setting</div>
+    <div class="card-body row g-3">
+      <%= f.input :section, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :key, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :value, wrapper_html: { class: "col-md-8 mb-0" } %>
+      <%= f.input :value_type, as: :select, collection: ['string', 'number', 'boolean'], wrapper_html: { class: "col-md-4 mb-0" } %>
+      <%= f.input :description, as: :text, input_html: { rows: 6 }, wrapper_html: { class: "col-12 mb-0" } %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_settings_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
+
+
+<% content_for :title do %>
+  Settings: <%= @setting.section %>: <%= @setting.key %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">System</a></li>
+  <li><%= link_to "Settings", admin_system_settings_path %></li>
+  <li class="active"><%= @setting.section %>: <%= @setting.key %></li>
+<% end %>

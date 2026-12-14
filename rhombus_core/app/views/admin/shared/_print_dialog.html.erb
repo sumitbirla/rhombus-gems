@@ -1,0 +1,38 @@
+<%#
+  Printer chooser, opened by print_dialog_controller.js from:
+    - a.print-link[print-format="pdf,zpl"][href=…][url=…]  (single record)
+    - #btnAction with #selAction (bulk actions on #frmBatch)
+%>
+<div id="print-dialog" class="modal fade" tabindex="-1" aria-labelledby="print-dialog-title" aria-hidden="true"
+     data-controller="print-dialog" data-print-dialog-email-value="<%= current_user.email %>">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="print-dialog-title"><i class="fa-solid fa-print"></i> Choose printer</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-hover mb-0" data-print-dialog-target="printers">
+          <% Cache.printers.each do |p|
+            icon = (['epl2', 'zpl'].include?(p.preferred_format) ? 'fa-solid fa-barcode' : 'fa-regular fa-file-lines') %>
+            <tr class="<%= p.preferred_format %>">
+              <td class="text-nowrap">
+                <a href="#" data-printer-id="<%= p.id %>" data-action="print-dialog#choose"><i class="<%= icon %> fa-fw"></i> <%= p.name %></a>
+              </td>
+              <td class="text-body-secondary"><%= p.model %></td>
+              <td class="text-body-secondary"><%= p.location %></td>
+            </tr>
+          <% end %>
+        </table>
+        <div class="text-center py-4" data-print-dialog-target="processing" hidden>
+          <div class="spinner-border text-primary mb-3" role="status"></div>
+          <h5>Processing, please wait…</h5>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-between" data-print-dialog-target="footer">
+        <button type="button" class="btn btn-outline-secondary" data-action="print-dialog#choose"><i class="fa-solid fa-download"></i> PDF</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

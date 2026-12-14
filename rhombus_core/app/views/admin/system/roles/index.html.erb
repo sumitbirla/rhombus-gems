@@ -1,0 +1,47 @@
+<%= link_to new_admin_system_role_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
+  <i class="fa fa-plus"></i> New role
+<% end %>
+<h2><i class="fa fa-sitemap"></i> Roles</h2>
+<hr>
+
+<%= will_paginate @roles %>
+<table class="table table-striped table-sm">
+  <tr>
+    <th>Name</th>
+    <th>Is default</th>
+    <th>Is super user</th>
+    <th class="text-center">Users</th>
+    <th>Landing Page</th>
+    <th class="actions">&nbsp;</th>
+  </tr>
+  <% @roles.each do |role| %>
+    <tr>
+      <td><%= link_to role.name, edit_admin_system_role_path(role) %></td>
+      <td><%= raw tick role.default %></td>
+      <td><%= raw tick role.super_user %></td>
+      <td class="text-center"><%= link_to number_with_delimiter(role.users.count), admin_system_users_path(role_id: role.id) %></td>
+      <td><%= role.landing_page %></td>
+      <td class="actions text-end">
+        <%= row_icon_link :edit, edit_admin_system_role_path(role) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", id: role.id},
+                    method: :delete,
+                    data: {confirm: "Are you sure?"} %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+
+<%= render 'admin/shared/table_summary', data: @roles %>
+
+
+<% content_for :title do %>
+  Roles
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">System</a></li>
+  <li class="active">Roles</li>
+<% end %>

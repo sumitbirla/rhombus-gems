@@ -1,0 +1,54 @@
+<h2><i class="fa fa-rocket"></i> <%= @affiliate.name %></h2>
+<hr>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_system_affiliate_path(@affiliate), class: "nav-link" %></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Categories</a></li>
+  <li class="nav-item"><%= link_to "Extra Properties", extra_properties_admin_system_affiliate_path(@affiliate), class: "nav-link" %></li>
+</ul>
+
+
+<form action="/admin/system/affiliates/<%= params[:id] %>/categories" method="post">
+  <%= token_tag %>
+  <input type="hidden" name="id" value="<%= params[:id] %>">
+  <% categories = Category.where(entity_type: :affiliate)
+     pcats = @affiliate.categories
+     top_levels = categories.select { |c| c.parent_id == nil } %>
+
+  <ul class="list-unstyled">
+    <% top_levels.each do |cat|
+      children = categories.select { |c| c.parent_id == cat.id }
+      exists = pcats.any? { |c| c.id == cat.id } %>
+
+      <li>
+        <label class="form-check mb-1"><input type="checkbox" class="form-check-input" name="category_ids[]" value="<%= cat.id %>" <%= "checked='checked'" if exists %>> <span class="form-check-label"><%= cat.name %></span></label>
+
+        <ul class="list-unstyled ms-4 mt-1">
+          <% children.each do |child|
+            exists = pcats.any? { |c| c.id == child.id } %>
+            <li>
+              <label class="form-check mb-1"><input type="checkbox" class="form-check-input" name="category_ids[]" value="<%= child.id %>" <%= "checked='checked'" if exists %>> <span class="form-check-label"><%= child.name %></span></label>
+            </li>
+          <% end %>
+        </ul>
+
+      </li>
+    <% end %>
+  </ul>
+
+  <button class="btn btn-primary">Update</button>
+</form>
+
+
+<%= content_for :title do %>
+  Affiliates: <%= @affiliate.name %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">System</a></li>
+  <li><%= link_to "Affiliates", admin_system_affiliates_path %></li>
+  <li><%= link_to @affiliate.name, admin_system_affiliate_path(@affiliate) %></li>
+  <li class="active">edit</li>
+<% end %>
+
