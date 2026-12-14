@@ -1,0 +1,17 @@
+<form action="" method="get" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  <input type="hidden" name="product_id" value="<%= params[:product_id] %>">
+
+  Sales channel: &nbsp;
+  <%= select_tag(:sales_channel, options_for_select(@sales_channels, @selected_channel), prompt: "-- all channels --") %>
+  <% unless local_assigns[:affiliate] == false %>
+    &middot;
+    Affiliate:
+    <%= select_tag(:affiliate_id, options_from_collection_for_select(Cache.affiliate_list(:dropshippers), :id, :name, params[:affiliate_id]), prompt: "-- all affiliates --") %>
+  <% end %>
+  &middot;
+  Date range: &nbsp;
+  <input type="text" class="date-field" name="start_date" value="<%= @start_date %>"> &nbsp;
+  to &nbsp;
+  <input type="text" class="date-field" name="end_date" value="<%= @end_date %>"/>
+  <button class="btn btn-success btn-sm">Filter</button>
+</form>

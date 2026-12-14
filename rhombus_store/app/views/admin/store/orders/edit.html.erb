@@ -1,0 +1,192 @@
+<h2><i class="fa fa-shopping-cart"></i> &nbsp;Order #<%= @order.id %></h2>
+
+<%= simple_form_for [:admin, :store, @order], html: { data: { controller: "store--totals" } } do |f| %>
+
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">
+      <button type="submit" name="add_more_items" value="<%= @order.items.length %>" class="btn btn-link btn-sm p-0 float-end" formnovalidate>+ add more items</button>
+      Items
+    </div>
+    <div class="card-body">
+      <table class="table" data-controller="store--item-lookup"
+             data-store--item-lookup-params-value="<%= { affiliate_id: @order.affiliate_id }.to_json %>"
+             data-store--item-lookup-fields-value="<%= { item_number: '.item-number', product_id: '.product-id', description: '.item-desc', price: '.unit-price', daily_deal_id: '.daily-deal-id', moc: '.qty' }.to_json %>">
+        <tr>
+          <th style="width: 200px;">Item</th>
+          <th>Description</th>
+          <th style="width: 130px;">Unit Price</th>
+          <th style="width: 120px;">Quantity</th>
+          <th style="width: 120px;">Accepted</th>
+          <th style="width: 50px;"></th>
+        </tr>
+        <%= f.fields_for :items do |itemf| %>
+          <% item = @order.items[itemf.index] %>
+          <tr>
+            <td><%= itemf.input_field :item_number, class: 'item-number', data: { action: "change->store--item-lookup#lookup keydown.enter->store--item-lookup#enter" } %></td>
+            <td><%= itemf.input_field :item_description, style: 'width: 100%', class: 'item-desc' %></td>
+            <td><%= itemf.input_field :unit_price, class: 'unit-price text-center' %></td>
+            <td><%= itemf.input_field :quantity, class: 'qty text-center' %></td>
+            <td><%= itemf.input_field :quantity_accepted, class: 'text-center' %></td>
+            <td><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a>
+              <%= itemf.hidden_field :_destroy, class: 'destroy' %>
+              <%= itemf.hidden_field :product_id, class: 'product-id' %>
+              <%= itemf.hidden_field :daily_deal_id, class: 'daily-deal-id' %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+  </div>
+
+
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">Shipping & Billing</div>
+    <div class="card-body">
+      <div class="row">
+      <div class="col-md-6">
+        <h4>Shipping address: &nbsp; <a href="#" class="small light" data-copy-fields="order_shipping_:order_billing_"> &raquo; copy to billing &raquo;</a>
+        </h4>
+        <%= f.input :shipping_name, label: 'Name' %>
+        <%= f.input :shipping_company, label: 'Company' %>
+        <%= f.input :shipping_street1, label: 'Street1' %>
+        <%= f.input :shipping_street2, label: 'Street2' %>
+        <%= f.input :shipping_city, label: 'City' %>
+        <%= f.input :shipping_state, label: 'State' %>
+        <%= f.input :shipping_zip, label: 'Zip' %>
+        <%= f.input :shipping_country, label: 'Country' %>
+      </div>
+      <div class="col-md-6">
+        <h4>Billing address:</h4>
+        <%= f.input :billing_name, label: 'Name' %>
+        <%= f.input :billing_company, label: 'Company' %>
+        <%= f.input :billing_street1, label: 'Street1' %>
+        <%= f.input :billing_street2, label: 'Street2' %>
+        <%= f.input :billing_city, label: 'City' %>
+        <%= f.input :billing_state, label: 'State' %>
+        <%= f.input :billing_zip, label: 'Zip' %>
+        <%= f.input :billing_country, label: 'Country' %>
+      </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">Order Information</div>
+    <div class="card-body">
+      <div class="row">
+      <div class="col-md-6">
+        <%= f.association :domain %>
+        <%= f.input :status, as: :select, collection: Order.valid_statuses %>
+        <%= f.input :sales_channel %>
+        <%= f.input :tag_list, as: :tags %>
+        <%= f.input :external_order_id, label: "Ext. ID" %>
+        <%= f.input :external_order_name, label: "Ext. Name" %>
+        <%= f.association :user %>
+        <%= f.association :affiliate %>
+        <%= f.input :shipping_method, label: "Ship Via" %>
+        <%= f.input :affiliate_campaign_id %>
+        <%= f.input :gift %>
+        <%= f.input :contact_phone, label: 'Phone' %>
+        <%= f.input :notify_email, label: 'Email' %>
+      </div>
+      <div class="col-md-6">
+        <%= f.input :subtotal %>
+        <%= f.input :discount_amount, label: "Discount" %>
+        <%= f.input :fb_discount, label: "Facebook" %>
+        <%= f.input :credit_applied, label: "Credit" %>
+        <%= f.input :tax_rate %>
+        <%= f.input :tax_amount, label: "Tax" %>
+        <%= f.input :shipping_cost, label: "Shipping" %>
+        <div class="row mb-3 order_total">
+          <label class="col-sm-3 col-form-label text-sm-end" for="order_total">Total</label>
+          <div class="col-sm-9">
+            <div class="input-group">
+              <%= f.input_field :total, class: "form-control" %>
+              <a href="#" class="btn btn-outline-secondary" data-action="store--totals#order"><i class="fa fa-calculator"></i> update</a>
+            </div>
+          </div>
+        </div>
+        <%= f.input :customer_note, as: :text, input_html: {rows: 3} %>
+        <%= f.input :error_messages, as: :text, input_html: {rows: 3} %>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">
+      Extra Properties
+    </div>
+    <div class="card-body">
+      <table class="table">
+        <tr>
+          <th>Name</th>
+          <th>Value</th>
+
+          <th style="width: 50px;"></th>
+        </tr>
+        <%= f.fields_for :extra_properties do |ep| %>
+          <tr>
+            <td><%= ep.input_field :name, style: "width: 90%" %></td>
+            <td><%= ep.input_field :value, style: "width: 90%" %></td>
+            <td><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a>
+              <%= ep.hidden_field :_destroy, class: 'destroy' %>
+              <%= ep.hidden_field :extra_property_id, class: 'extra-property-id' %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+  </div>
+
+  <div class="card mb-3 border-success-subtle card-success">
+    <div class="card-header">Purchase Order</div>
+    <div class="card-body">
+      <div class="row">
+      <div class="col-md-6">
+        <%= f.input :submitted, as: "datetimepicker" %>
+        <%= f.input :po, label: "Purchase Order?" %>
+        <%= f.input :payment_due, as: "datepicker" %>
+        <%= f.input :payment_method %>
+      </div>
+
+      <div class="col-md-6">
+        <%= f.input :allow_backorder %>
+        <%= f.input :ship_earliest, as: "datepicker" %>
+        <%= f.input :ship_latest, as: "datepicker" %>
+        <%= f.input :expected_delivery_date, as: "datepicker" %>
+      </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <div>
+    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+    <% if @order.po %>
+      <label class="form-check form-check-inline ms-3"><input type="checkbox" name="update_price_list" value="1" class="form-check-input"/> Update price list</label>
+    <% end %>
+  </div>
+
+<% end %>
+
+
+<%= content_for :title do %>
+  Orders: <%= @order.id %>
+<% end %>
+
+<% content_for :breadcrumbs do %>
+  <% prefix = (@order.po ? "Purchase " : "") %>
+  <li><a href="#">eCommerce</a></li>
+  <li><%= link_to prefix + 'Orders', admin_store_orders_path(status: "submitted", po: @order.po ? "1" : "0") %></li>
+  <% unless @order.id.nil? %>
+    <li><%= link_to '#' + @order.id.to_s, admin_store_order_path(@order) %></li>
+    <li class="active">edit</li>
+  <% else %>
+    <li class="active">new</li>
+  <% end %>
+<% end %>

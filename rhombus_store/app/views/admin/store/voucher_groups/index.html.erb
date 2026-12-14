@@ -1,0 +1,52 @@
+<%= link_to "new voucher group", new_admin_store_voucher_group_path, class: "btn btn-sm btn-outline-secondary float-end" %>
+<h2><i class="fa fa-money-bill"></i> Voucher Groups</h2>
+<hr>
+
+<%= will_paginate @voucher_groups %>
+<table class="table table-striped table-sm">
+  <tr>
+    <th>Name</th>
+    <th>Value</th>
+    <th>Expires</th>
+    <th>Codes issued</th>
+    <th>Status</th>
+    <th class="actions">&nbsp;</th>
+  </tr>
+  <% @voucher_groups.each do |vg| %>
+    <tr>
+      <td><%= link_to vg.name, admin_store_voucher_group_path(vg) %></td>
+      <td><%= number_to_currency(vg.value) %></td>
+      <td><%= systime_short vg.expires %></td>
+      <td><%= vg.vouchers.length %></td>
+      <td>
+        <% if vg.expires < DateTime.now %>
+          <span class="badge text-bg-danger">expired</span>
+        <% else %>
+          <span class="badge text-bg-success">active</span>
+        <% end %>
+      </td>
+      <td class="actions">
+        <%= link_to "vouchers", admin_store_voucher_group_path(vg) %> 
+        <%= row_icon_link :edit, edit_admin_store_voucher_group_path(vg) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", id: vg.id},
+                    method: :delete,
+                    data: {confirm: "Are you sure?"} %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @voucher_groups %>
+
+
+
+<% content_for :title do %>
+  Vouchers
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">eCommerce</a></li>
+  <li class="active">Vouchers</li>
+<% end %>

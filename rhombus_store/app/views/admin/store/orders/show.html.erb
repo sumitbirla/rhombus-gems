@@ -1,0 +1,426 @@
+<div class="dropdown float-end">
+
+  <a class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" href="#">
+    Actions
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end" role="menu">
+    <li>
+      <%= link_to edit_admin_store_order_path(@order), class: "dropdown-item" do %>
+        <i class="fa-regular fa-pen-to-square"></i> Edit
+      <% end %>
+    </li>
+    <li>
+      <%= link_to admin_store_orders_print_receipts_path, class: "dropdown-item print-link", "print-format" => "pdf" do %>
+        <i class="fa fa-print"></i> Print Sales Order
+      <% end %>
+    </li>
+    <li>
+      <%= link_to clone_admin_store_order_path(@order), class: "dropdown-item" do %>
+        <i class="fa fa-copy"></i> Clone
+      <% end %>
+    </li>
+    <li>
+      <%= link_to receipt_admin_store_order_path(@order), target: "_blank", class: 'dropdown-item d-none' do %>
+        <i class="fa fa-dollar-sign"></i> Add Payment
+      <% end %>
+    </li>
+  </ul>
+</div>
+
+
+<h2>
+  <% if @order.po %>
+    <i class="fa-regular fa-file-lines" title="Purchase order"></i>
+  <% else %>
+    <i class="fa fa-shopping-cart"></i>
+  <% end %>
+  Order <%= @order.id %>
+  <span class="align-middle d-inline-flex gap-1" style="font-size: 1rem;">
+    <%= order_status(@order) %>
+    <% if @order.auto_ship %><span class="badge text-bg-success"><i class="fa-solid fa-rotate"></i> Autoship</span><% end %>
+    <% if @order.gift %><span class="badge text-bg-info"><i class="fa fa-gift"></i> Gift</span><% end %>
+  </span>
+</h2>
+
+
+<div class="d-flex flex-wrap gap-3 text-body-secondary">
+  <% unless @order.submitted.nil? %>
+    <span title="<%= systime @order.submitted %>">
+      <i class="fa-regular fa-clock"></i> Submitted <%= systime_short @order.submitted %>
+      (<%= time_ago_in_words(@order.submitted) %> ago)
+    </span>
+  <% end %>
+
+  <% unless @order.user_id.nil? %>
+    <span><i class="fa fa-user"></i> <%= link_to @order.user.name, admin_system_user_path(@order.user, q: :orders) %></span>
+  <% end %>
+
+  <% unless @order.affiliate_campaign_id.nil?
+       ac = AffiliateCampaign.find(@order.affiliate_campaign_id)
+       unless ac.nil? %>
+      <span><i class="fa fa-building"></i> <%= link_to ac.affiliate.name, admin_system_affiliate_path(ac.affiliate) %></span>
+    <% end %>
+  <% end %>
+
+  <% unless @order.external_order_id.blank? %>
+    <span>
+      <i class="fa fa-store"></i>
+      <% if @order.affiliate %>
+        <%= link_to @order.affiliate.name, admin_system_affiliate_path(@order.affiliate) %>
+      <% else %>
+        <%= @order.sales_channel %>
+      <% end %>
+      <span class="admin-mono"><%= @order.external_order_name.presence || @order.external_order_id %></span>
+    </span>
+  <% end %>
+</div>
+
+<%= tag_list @order %>
+
+
+<hr/>
+
+<% unless @order.error_messages.blank? %>
+  <div class="alert alert-danger">
+    <% @order.error_messages.split("\n").compact_blank.each do |err| %>
+      <div><i class="fa fa-exclamation-triangle me-1"></i> <%= err %></div>
+    <% end %>
+  </div>
+<% end %>
+
+<div class="row">
+
+  <div class="col-md-4">
+    <div class="card mb-3 border-info-subtle card-info">
+      <div class="card-header">Ship to</div>
+      <div class="card-body">
+        <% unless @order.shipping_name.blank? %>
+          <%= raw @order.shipping_company + '<br/>' unless @order.shipping_company.blank? %>
+          <%= @order.shipping_name %><br/>
+          <%= @order.shipping_street1 %><br/>
+          <%= raw @order.shipping_street2 + '<br/>' unless @order.shipping_street2.blank? %>
+          <%= @order.shipping_city %>, <%= @order.shipping_state %> <%= @order.shipping_zip %><br/>
+          <%= Country.find_country_by_alpha2(@order.shipping_country) %>
+        <% else %>
+          <span class="light">Not set</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="col-md-4">
+    <div class="card mb-3 border-info-subtle card-info">
+      <div class="card-header">Bill to</div>
+      <div class="card-body">
+        <% unless @order.billing_street1.blank? %>
+          <%= @order.billing_name %><br/>
+          <%= raw @order.billing_company + '<br/>' unless @order.billing_company.blank? %>
+          <%= @order.billing_street1 %><br/>
+          <%= raw @order.billing_street2 + '<br/>' unless @order.billing_street2.blank? %>
+          <%= @order.billing_city %>, <%= @order.billing_state %> <%= @order.billing_zip %><br/>
+          <%= Country.find_country_by_alpha2(@order.billing_country) %>
+        <% else %>
+          <span class="light">Not set</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="col-md-4">
+    <div class="card mb-3 border-success-subtle card-success">
+      <div class="card-header">Payment & Contact</div>
+      <div class="card-body">
+        <% if @order.payment_method == 'CREDIT_CARD' && !@order.cc_type.blank? %>
+          <div class="mb-1">
+            <i class="fa-regular fa-credit-card fa-fw text-body-tertiary"></i>
+            <%= @order.cc_type.titlecase %> <span class="admin-mono"><%= @order.cc_number %></span>
+            <span class="text-body-secondary">exp <%= @order.cc_expiration_month %>/<%= @order.cc_expiration_year %></span>
+          </div>
+        <% else %>
+          <div class="mb-1">
+            <i class="fa fa-wallet fa-fw text-body-tertiary"></i>
+            <%= [(@order.sales_channel.to_s.humanize unless @order.po), @order.payment_method.to_s.humanize].compact_blank.join(" · ").presence || tag.span("Not set", class: "light") %>
+          </div>
+        <% end %>
+
+        <% if @order.contact_phone.to_s.gsub(/\D/, "").present? %>
+          <div><i class="fa fa-phone fa-fw text-body-tertiary"></i> <a href="tel:<%= @order.contact_phone %>"><%= number_to_phone(@order.contact_phone.gsub(/\D/, ''), area_code: true) %></a></div>
+        <% end %>
+        <% if @order.notify_email.present? %>
+          <div class="text-break"><i class="fa fa-envelope fa-fw text-body-tertiary"></i> <%= mail_to @order.notify_email %></div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="card mb-4">
+<div class="card-header">Items <span class="badge text-bg-secondary ms-1"><%= @order.items.size %></span></div>
+<table class="table table-sm table-striped align-middle mb-0 items">
+  <thead>
+  <tr>
+    <th>Item</th>
+    <th>Description</th>
+    <th class="text-end">Unit price</th>
+    <th class="text-end">Quantity</th>
+    <th class="text-end">Accepted</th>
+    <th class="text-end">Subtotal</th>
+  </tr>
+  </thead>
+  <tbody>
+  <% @order.items.each do |item| %>
+    <tr>
+      <td class="text-nowrap admin-mono"><%= item.item_number %></td>
+      <td style="padding: 0"><%= render item %></td>
+      <td class="text-end text-nowrap"><%= number_to_currency(item.unit_price, precision: (item.unit_price.to_d.round(2) == item.unit_price.to_d ? 2 : 4)) %></td>
+      <td class="text-end"><%= number_with_delimiter(item.quantity) %></td>
+      <td class="text-end <%= "text-danger fw-semibold" if item.quantity_accepted.to_i < item.quantity.to_i %>"
+          title="<%= "#{item.quantity.to_i - item.quantity_accepted.to_i} not accepted" if item.quantity_accepted.to_i < item.quantity.to_i %>"><%= number_with_delimiter(item.quantity_accepted) %></td>
+      <td class="text-end text-nowrap"><%= number_to_currency(item.quantity * item.unit_price) %></td>
+    </tr>
+  <% end %>
+  </tbody>
+  <tfoot class="border-top">
+  <tr>
+    <td colspan="5" class="text-end text-body-secondary">Subtotal</td>
+    <td class="text-end"><%= number_to_currency(@order.subtotal) %></td>
+  </tr>
+  <% if !@order.shipping_method.blank? || @order.shipping_cost > 0.0 %>
+    <tr>
+      <td colspan="5" class="text-end text-body-secondary"><%= @order.shipping_method.present? ? @order.shipping_method.titlecase : "Shipping" %></td>
+      <td class="text-end"><%= number_to_currency(@order.shipping_cost) %></td>
+    </tr>
+  <% end %>
+  <% if @order.tax_amount > 0.0 %>
+    <tr>
+      <td colspan="5" class="text-end text-body-secondary">Tax</td>
+      <td class="text-end"><%= number_to_currency(@order.tax_amount) %></td>
+    </tr>
+  <% end %>
+  <% if @order.discount_amount > 0.0 %>
+    <tr>
+      <td colspan="5" class="text-end text-body-secondary">
+        <% unless @order.coupon.nil? %>
+          <i>Coupon: <%= link_to @order.coupon.code, edit_admin_store_coupon_path(@order.coupon) %></i> &nbsp; &raquo; &nbsp;
+        <% end %>
+        Discount
+      </td>
+      <td class="text-end"><%= number_to_currency(@order.discount_amount * -1.0) %></td>
+    </tr>
+  <% end %>
+  <% if @order.credit_applied > 0.0 %>
+    <tr>
+      <td colspan="5" class="text-end text-body-secondary">
+        <% unless @order.voucher.nil? %>
+          <i>Voucher: <%= link_to @order.voucher.code, admin_store_voucher_group_path(@order.voucher.voucher_group_id) %></i> &nbsp; &raquo; &nbsp;
+        <% end %>
+        Credit
+      </td>
+      <td class="text-end"><%= number_to_currency(@order.credit_applied * -1.0) %></td>
+    </tr>
+  <% end %>
+  <tr>
+    <td colspan="5" class="text-end fw-semibold">Total</td>
+    <td class="text-end fw-semibold"><%= number_to_currency(@order.total) %></td>
+  </tr>
+  </tfoot>
+</table>
+</div>
+
+<% unless @order.customer_note.blank? %>
+  <div class="alert alert-secondary d-flex gap-2 mb-4">
+    <i class="fa-regular fa-comment fs-5"></i>
+    <div><strong>Customer note</strong><br><%= @order.customer_note %></div>
+  </div>
+<% end %>
+
+<div class="row">
+  <%
+    payments = @order.payments +
+        Payment.where(payable_type: :shipment, payable_id: @order.shipments.collect { |x| x.id }) +
+        Payment.where(payable_type: "ShipmentItem", payable_id: @order.shipments.collect { |x| x.items.collect(&:id) }.flatten)
+  %>
+  <div class="col-md-6">
+    <div class="card mb-3 border-success-subtle card-success">
+      <div class="card-header">
+        <b class="float-end">Balance: <%= number_to_currency(payments.sum(&:amount)) %></b>
+        Payments
+      </div>
+      <div class="card-body">
+        <% if payments.any? %>
+        <table class="table table-sm small">
+          <% payments.each do |pmt| %>
+            <tr>
+              <td class="text-nowrap"><%= systime_short pmt.created_at %></td>
+              <td><%= link_to_user_or_affiliate(pmt) %></td>
+              <td><%= pmt.memo %></td>
+              <td class="text-end text-nowrap"><%= link_to number_to_currency(pmt.amount, negative_format: "(%u%n)"), admin_billing_payment_path(pmt),
+                                                       class: ("text-danger" if pmt.amount.negative?) %></td>
+            </tr>
+          <% end %>
+        </table>
+        <% else %>
+          <p class="light">No payments recorded.</p>
+        <% end %>
+
+        <%= link_to "New payment", new_admin_billing_payment_path(order_id: @order.id, redirect: request.original_fullpath), class: 'btn btn-sm btn-outline-secondary' %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card mb-3 border-info-subtle card-info">
+      <div class="card-header"><%= @order.shipments.length == 0 ? 'Inventory Required' : 'Shipments' %></div>
+      <div class="card-body">
+        <table class="table table-sm align-middle">
+          <% @order.shipments.each do |shipment| %>
+            <tr>
+              <td><%= shipment.fulfiller.code %></td>
+              <td class="text-nowrap">
+                <%= link_to shipment.to_s, admin_store_shipment_path(shipment) %>
+                <div><%= shipment_status(shipment) %></div>
+              </td>
+              <td class="small">
+                <%= shipment.ship_method.presence || tag.span("No ship method", class: "light") %>
+                <% if shipment.tracking_number.present? %><div class="admin-mono admin-break"><%= shipment.tracking_number %></div><% end %>
+              </td>
+              <td class="light small"><%= systime_short shipment.created_at %></td>
+              <td class="text-end">
+                <% unless shipment.status == 'shipped' %>
+                  <%= link_to({controller: 'shipments', action: "destroy", id: shipment.id},
+                              method: :delete, class: "admin-row-icon", title: "Delete shipment", aria: { label: "Delete shipment" },
+                              data: {confirm: "Delete shipment #{shipment}?"}) do %>
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                  <% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </table>
+
+        <% @order.fulfillers.each do |aff| %>
+          <%= link_to "Create #{aff.code} shipment", new_admin_store_shipment_path(order_id: @order.id, fulfiller_id: aff.id), class: 'btn btn-outline-secondary btn-sm float-end' %>
+          <%
+            next if @order.shipment_created?(aff.id)
+            quantities = OrderItem.where(order_id: @order.id)
+                .joins(:product)
+                .where("store_products.fulfiller_id = ?", aff.id)
+                .order("store_products.sku")
+                .group("store_products.sku")
+                .sum(:quantity_accepted)
+            products = Product.where(item_number: quantities.keys)
+                .select(:id, :name, :option_title, :item_number)
+            inventories = InventoryItem.joins(:inventory_transaction)
+                .where("inv_transactions.archived" => false)
+                .where(sku: quantities.keys)
+                .group(:sku)
+                .sum(:quantity)
+          %>
+
+
+          <table class="table table-sm table-bordered light">
+            <caption class="text-start"><b><%= aff.name %></b></caption>
+            <% quantities.each do |sku, quantity_accepted|
+              p = products.find { |x| x.item_number == sku }
+              p = @order.items.find { |x| x.product.sku == sku }.product if p.nil?
+              avl = inventories[sku] || 0 %>
+              <tr class="<%= 'text-danger' if avl < quantity_accepted %>">
+                <td nowrap><%= sku %></td>
+                <td><%= p.name_with_option %></td>
+                <td class="text-end">req: <%= number_with_delimiter quantity_accepted %></td>
+                <td class="text-end">avl: <%= number_with_delimiter avl %></td>
+              </tr>
+            <% end %>
+          </table>
+          <hr>
+        <% end %>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<%= render "admin/shared/extra_properties", object: @order %>
+
+<div class="card mb-4">
+<div class="card-header">History</div>
+<table class="table table-sm table-striped mb-0">
+  <thead>
+  <tr>
+    <th>Date</th>
+    <th>User</th>
+    <th>Event</th>
+    <th class="text-end">Amount</th>
+    <th>Comment</th>
+    <th class="actions"></th>
+  </tr>
+  </thead>
+  <tbody>
+  <% @order.history.each do |item| %>
+    <tr>
+      <td class="text-nowrap"><%= systime_short item.created_at %></td>
+      <td class="small">
+        <% unless item.user_id.nil? %>
+          <%= link_to item.user.name, admin_system_user_path(item.user) %>
+        <% else %>
+          <span class="light">System</span>
+        <% end %>
+      </td>
+      <td><%= item.event_type.to_s.humanize %> <span class="small text-body-secondary"><%= item.system_name %></span></td>
+      <td class="text-end text-nowrap"><%= number_to_currency(item.amount) unless item.amount.nil? %></td>
+      <td>
+        <%= item.comment %>
+        <% if item.event_type == 'package_shipped' %><span class="admin-mono"><%= item.identifier %></span><% end %>
+      </td>
+      <td class="text-nowrap text-end">
+        <% if item.event_type == 'shipment_created' %>
+          <%= link_to "View shipment", admin_store_shipment_path(item.identifier), class: "small" %>
+        <% elsif item.event_type == 'package_shipped' %>
+          <a href="<%= tracking_url(item.system_name + ":" + item.identifier) %>" target="_blank" rel="noopener" class="small">Track</a>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+  <tr>
+    <td class="text-nowrap"><%= systime_short @order.submitted if @order.submitted %></td>
+    <td class="small">
+      <% if @order.user_id %>
+        <%= link_to @order.user.name, admin_system_user_path(@order.user) %>
+      <% else %>
+        <span class="light">System</span>
+      <% end %>
+    </td>
+    <td>Order created <span class="small text-body-secondary">Rhombus</span></td>
+    <td class="text-end text-nowrap"><%= number_to_currency(@order.total) %></td>
+    <td></td>
+    <td class="text-nowrap text-end">
+      <%= link_to "Email receipt", resend_email_admin_store_order_path(@order), class: "small",
+                  data: { confirm: "Email the order receipt to #{@order.notify_email.presence || "the customer"}?" } %>
+    </td>
+  </tr>
+  </tbody>
+</table>
+</div>
+
+
+<form id="frmBatch" action="" method="post">
+  <%= token_tag %>
+  <input type="hidden" name="printer_id" value=""/>
+  <input type="hidden" name="order_id[]" value="<%= @order.id %>"/>
+</form>
+
+
+<% content_for :title, "Order #{@order.id}" %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">eCommerce</a></li>
+  <li><%= link_to "#{@order.status.humanize} orders", admin_store_orders_path(status: @order.status) %></li>
+  <li class="active">Order <%= @order.id %></li>
+<% end %>
+

@@ -1,0 +1,101 @@
+<% if current_user.has_any_permission?('Store') %>
+
+  <%
+    new_orders = StoreCache.new_orders_count
+    new_shipments = StoreCache.pending_shipments_count
+    max = [new_orders, new_shipments].max
+  %>
+
+  <li class="<%= 'active' if request.original_url.include? 'admin/store' %>">
+    <a href="#"><i class="fa fa-shopping-cart fa-fw"></i> eCommerce
+      <% if max > 0 %>
+        &nbsp; &nbsp; <span class="badge text-bg-secondary"><%= max %></span>
+      <% end %>
+      <span class="fa arrow"></span>
+    </a>
+    <ul class="nav nav-second-level">
+      <%# Day-to-day screens. Set-up screens are on the Settings page (Admin::Store::SettingsController::GROUPS). %>
+      <% if current_user.has_permission?('Order', 'index') %>
+        <li>
+          <%= link_to admin_store_orders_path(status: :awaiting_shipment) do %>
+            Orders
+            <% if new_orders > 0 %>
+              <span class="badge float-end"><%= new_orders %></span>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+      <% if current_user.has_permission?('Shipment', 'index') %>
+        <li>
+          <%= link_to admin_store_shipments_path(status: "ready_to_ship") do %>
+            Shipments
+            <% if new_shipments > 0 %>
+              <span class="badge float-end"><%= new_shipments %></span>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+      <% if current_user.has_permission?('Product', 'index') %>
+        <li><%= link_to "Products", admin_store_products_path(status: :active) %></li>
+      <% end %>
+      <% if current_user.has_permission?('AutoShipItem', 'index') %>
+        <li><%= link_to "Autoship", admin_store_auto_ship_items_path %></li>
+      <% end %>
+      <% if current_user.has_permission?('Coupon', 'index') %>
+        <li><%= link_to "Coupons", admin_store_coupons_path %></li>
+      <% end %>
+      <% if current_user.has_permission?('DailyDeal', 'index') %>
+        <li><%= link_to "Daily Deals", admin_store_daily_deals_path %></li>
+      <% end %>
+      <% if current_user.has_permission?('VoucherGroup', 'index') %>
+        <li><%= link_to "Vouchers", admin_store_voucher_groups_path %></li>
+      <% end %>
+      <% if current_user.has_permission?('Store Reports', 'index') %>
+        <li><%= link_to "Reports", admin_store_reports_path %></li>
+      <% end %>
+      <% if Admin::Store::SettingsController.visible_groups(current_user).any? %>
+        <%# The sidebar script highlights links by URL; settings screens live at their own URLs, so mark this one here. %>
+        <% on_settings = controller_path.start_with?("admin/store/") && Admin::Store::SettingsController::CONTROLLERS.include?(controller_name) %>
+        <li>
+          <%= link_to admin_store_settings_path, class: ("current" if on_settings), "aria-current": ("page" if on_settings) do %>
+            <i class="fa-solid fa-gear fa-fw"></i> Settings
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </li>
+<% end %>
+
+
+<% if current_user.has_any_permission?('Inventory')
+     new_pos = StoreCache.new_purchase_orders_count %>
+
+  <li class="<%= 'active' if request.original_url.include? 'admin/inventory' %>">
+    <a href="#"><i class="fa fa-list fa-fw"></i> Inventory
+      <% if new_pos > 0 %>
+        &nbsp; &nbsp; <span class="badge text-bg-secondary"><%= new_pos %></span>
+      <% end %>
+      <span class="fa arrow"></span></a>
+    <ul class="nav nav-second-level">
+      <li><%= link_to "Items", admin_inventory_inventory_items_path %></li>
+      <% if current_user.has_permission?('InventoryTransaction', 'index') %>
+        <li><%= link_to "Transactions", admin_inventory_inventory_transactions_path %></li>
+      <% end %>
+      <% if current_user.has_permission?('PurchaseOrder', 'index') %>
+        <li>
+          <%= link_to admin_inventory_purchase_orders_path(status: :released) do %>
+            Purchase Orders
+            <% if new_pos > 0 %>
+              <span class="badge float-end"><%= new_pos %></span>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+      <% if current_user.has_permission?('Inventory Reports', 'index') %>
+        <li><%= link_to "Reports", admin_inventory_reports_path %></li>
+      <% end %>
+      <li><%= link_to "Suppliers", admin_system_affiliates_path(c: :suppliers) %></li>
+      <li><%= link_to "Warehouse setup", admin_inventory_inventory_locations_path %></li>
+    </ul>
+  </li>
+<% end %>

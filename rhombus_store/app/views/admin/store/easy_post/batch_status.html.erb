@@ -1,0 +1,47 @@
+<div data-controller="store--batch-status" data-store--batch-status-url-value="/admin/store/easy_post/batch_status.json?<%= {shipment_ids: params[:shipment_ids]}.to_query %>">
+<h2><i class="fa fa-cog fa-spin" data-store--batch-status-target="icon"></i> Batch Status</h2>
+<hr/>
+
+
+<table class="table table-striped table-sm">
+  <tr>
+    <th>ID</th>
+    <th>Created</th>
+    <th>Ship to</th>
+    <th>Destination</th>
+    <th>Status</th>
+    <th>Batch Status</th>
+    <th>Message</th>
+  </tr>
+  <% @shipments.each do |shipment| %>
+    <tr id="<%= shipment.id %>">
+      <td nowrap><%= link_to shipment.to_s, admin_store_shipment_path(shipment) %></td>
+      <td nowrap class="light"><%= systime_short shipment.created_at %></td>
+      <td><%= shipment.recipient_name %></td>
+      <td><%= shipment.recipient_city %>, <%= shipment.recipient_state %></td>
+      <td class="status"><%= shipment_status(shipment) %></td>
+      <td class="batch-status"><%= shipment.batch_status %></td>
+      <td class="batch-message"><%= shipment.batch_status_message %></td>
+    </tr>
+  <% end %>
+</table>
+
+<a href="<%= admin_store_shipments_path(status: :pending) %>" class="btn btn-primary" data-store--batch-status-target="done" hidden>Return to
+  shipments</a>
+</div>
+
+
+<% content_for :title do %>
+  EasyPost Batch Ship
+<% end %>
+
+
+<% content_for :search_prefix, "shp " %>
+
+<% content_for :head do %>
+  <style>
+      .batch-status {
+          font-style: italic;
+      }
+  </style>
+<% end %>

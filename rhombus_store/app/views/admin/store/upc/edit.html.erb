@@ -1,0 +1,13 @@
+<h2><i class="fa fa-barcode"></i> Edit UPC <span class="admin-mono"><%= @upc.code_was %></span></h2>
+<hr/>
+
+<%= render "form" %>
+
+
+<% content_for :title do %>UPC Codes: <%= @upc.code_was %><% end %>
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">eCommerce</a></li>
+  <li><%= link_to "UPC Codes", admin_store_upc_index_path %></li>
+  <li class="active"><%= @upc.code_was %></li>
+<% end %>

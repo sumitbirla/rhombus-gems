@@ -1,0 +1,34 @@
+<h2><i class="fa fa-tag"></i> &nbsp;<%= @product.name_with_option %></h2>
+<hr>
+
+<% if @product.template_product_id %>
+  <div class="alert alert-info">
+    <b>Note: </b> This product's content is maintained by a template. Changes made here may be overwritten.
+    <b><%= link_to "Click here to edit template", admin_store_product_path(@product.template_product) %></b>.
+  </div>
+<% end %>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Pictures", pictures_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Categories", categories_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Coupons", coupons_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Extra Properties</a></li>
+  <li class="nav-item"><%= link_to "Label Elements", label_elements_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Shipping Rates", shipping_rates_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Catalogs", catalogs_admin_store_product_path(@product), class: "nav-link" %></li>
+</ul>
+
+
+<%= render 'admin/shared/extra_properties_list', object: @product, redirect: admin_store_product_path(@product) %>
+
+
+<% content_for :title, @product.title %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">eCommerce</a></li>
+  <li><%= link_to "Products", admin_store_products_path(brand_id: @product.brand_id, status: :active) %></li>
+  <li><%= link_to @product.name_with_option, admin_store_product_path(@product) %> </li>
+  <li class="active">edit</li>
+<% end %>

@@ -1,0 +1,56 @@
+<h2><%= @daily_deal.short_tag_line %></h2>
+
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Pictures", pictures_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Categories</a></li>
+  <li class="nav-item"><%= link_to "Coupons", coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Deal Items", items_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Locations", locations_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "External Coupons", external_coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+</ul>
+
+<br/>
+
+<form action="/admin/store/daily_deals/<%= params[:id] %>/categories" method="post" class="categories">
+  <%= token_tag %>
+  <input type="hidden" name="id" value="<%= params[:id] %>">
+  <% categories = Category.where(entity_type: :daily_deal)
+     pcats = @daily_deal.categories
+     top_levels = categories.select { |c| c.parent_id == nil } %>
+  <ul>
+    <% top_levels.each do |cat|
+      children = categories.select { |c| c.parent_id == cat.id } %>
+      <li>
+        <input type="checkbox" name="category_ids[]" value="<%= cat.id %>" <%= "checked='checked'" if pcats.include?(cat) %>/> &nbsp; <%= cat.name %>
+        <ul>
+          <% children.each do |child| %>
+            <li>
+              <input type="checkbox" name="category_ids[]" value="<%= child.id %>" <%= "checked='checked'" if pcats.include?(child) %>/> &nbsp; <%= child.name %>
+            </li>
+          <% end %>
+        </ul>
+      </li>
+    <% end %>
+  </ul>
+  <div>
+    <button class="btn btn-primary">Update</button>
+  </div>
+</form>
+
+
+<% content_for :title do %>
+  Daily Deals: <%= @daily_deal.short_tag_line %>
+<% end %>
+
+
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">eCommerce</a></li>
+  <li><%= link_to "Daily Deals", admin_store_daily_deals_path %></li>
+  <li><%= link_to @daily_deal.short_tag_line, admin_store_daily_deal_path(@daily_deal) %></li>
+  <li class="active">edit</li>
+<% end %>
+

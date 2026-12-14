@@ -1,0 +1,103 @@
+<%
+  @from = Affiliate.joins(:categories).order(:name).where(active: true).where("core_categories.slug = 'purchasers'")
+  @suppliers = Affiliate.joins(:categories).order(:name).where(active: true).where("core_categories.slug = 'suppliers'")
+%>
+<h2>
+  <i class="fa-regular fa-file-lines"></i>&nbsp;
+  <% if @purchase_order.id.nil? %>
+    New Purchase Order
+  <% else %>
+    Purchase Order #<%= @purchase_order.id %>
+  <% end %>
+</h2>
+<hr>
+
+<%= simple_form_for [:admin, :inventory, @purchase_order] do |f| %>
+
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="row">
+    <div class="col-md-6">
+      <%= f.input :status, collection: ['new', 'released', 'receiving', 'change_order', 'canceled', 'closed'] %>
+      <%= f.association :affiliate, collection: @from, label: 'From' %>
+      <%= f.association :supplier, collection: @suppliers %>
+      <%= f.input :issue_date, as: :datepicker %>
+      <%= f.input :due_date, as: :datepicker %>
+      <%= f.input :payment_terms %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.input :ship_method %>
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label text-sm-end" for="sel-shipping-address">Address</label>
+        <div class="col-sm-9">
+          <select id="sel-shipping-address" class="form-select" data-copy-to="#purchase_order_ship_to">
+            <option value="">-- select warehouse --</option>
+            <% CmsCache.location_list('warehouses').each do |loc| %>
+              <option value="<%= loc.to_text %>"><%= loc.name %></option>
+            <% end %>
+          </select>
+        </div>
+      </div>
+      <%= f.input :ship_to, as: :text, input_html: {rows: 4} %>
+      <%= f.input :notes, as: :text, input_html: {rows: 3} %>
+    </div>
+  </div>
+
+
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">
+      <button type="submit" name="add_more_items" value="<%= @purchase_order.items.length %>" class="btn btn-link btn-sm p-0 float-end" formnovalidate>+ add more items</button>
+      Items
+    </div>
+    <div class="card-body">
+      <table class="table" data-controller="store--item-lookup"
+             data-store--item-lookup-affiliate-field-value="#purchase_order_supplier_id"
+             data-store--item-lookup-fields-value="<%= { description: '.item-desc', price: '.unit-price', moc: '.qty', sku: '.supplier-sku' }.to_json %>">
+        <tr>
+          <th style="width: 80px;">My SKU</th>
+          <th style="width: 80px;">Supplier SKU</th>
+          <th>Description</th>
+          <th style="width: 60px;">Unit Price</th>
+          <th style="width: 60px;">Quantity</th>
+          <th style="width: 50px;"></th>
+        </tr>
+        <%= f.fields_for :items do |itemf| %>
+          <% item = @purchase_order.items[itemf.index] %>
+          <tr>
+            <td><%= itemf.input_field :sku, class: 'item-id', data: { action: "change->store--item-lookup#lookup keydown.enter->store--item-lookup#enter" } %></td>
+            <td><%= itemf.input_field :supplier_code, class: 'supplier-sku' %></td>
+            <td><%= itemf.input_field :description, style: 'width: 100%', class: 'item-desc' %></td>
+            <td><%= itemf.input_field :unit_price, class: 'unit-price text-center' %></td>
+            <td><%= itemf.input_field :quantity, class: 'qty text-center' %></td>
+            <td><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a>
+              <%= itemf.hidden_field :_destroy, class: 'destroy' %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+  </div>
+
+  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+
+<% end %>
+
+
+<%= content_for :title do %>
+  Purchase Orders
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Inventory</a></li>
+  <li><%= link_to "Purchase Orders", admin_inventory_purchase_orders_path(status: :open) %></li>
+  <% unless @purchase_order.id.nil? %>
+    <li><%= link_to "##{@purchase_order.id}", admin_inventory_purchase_order_path(@purchase_order) %></li>
+    <li class="active">edit</li>
+  <% else %>
+    <li class="active">new</li>
+  <% end %>
+<% end %>
+
+

@@ -1,0 +1,66 @@
+<h2><i class="fa fa-tag"></i> &nbsp;<%= @product.name_with_option %></h2>
+<hr>
+
+<% if @product.template_product_id %>
+  <div class="alert alert-info">
+    <b>Note: </b> This product's content is maintained by a template. Changes made here may be overwritten.
+    <b><%= link_to "Click here to edit template", admin_store_product_path(@product.template_product) %></b>.
+  </div>
+<% end %>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Pictures", pictures_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Categories", categories_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Coupons", coupons_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Extra Properties", extra_properties_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Label Elements", label_elements_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Shipping Rates</a></li>
+  <li class="nav-item"><%= link_to "Catalogs", catalogs_admin_store_product_path(@product), class: "nav-link" %></li>
+</ul>
+
+<br/>
+
+
+<%= simple_form_for [:admin, :store, @product] do |f| %>
+
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <table class="table">
+    <tr>
+      <th>Destination Country</th>
+      <th>Ship Method</th>
+      <th>First Item</th>
+      <th>Second Item</th>
+      <th>Each Additional</th>
+      <th></th>
+    </tr>
+    <%= f.fields_for :shipping_rates do |itemf| %>
+      <tr>
+        <td><%= itemf.input_field :destination_country_code, as: :string, maxlength: 2, style: "width: 50px;" %></td>
+        <td><%= itemf.input_field :ship_method %></td>
+        <td><%= itemf.input_field :first_item, class: 'text-center' %></td>
+        <td><%= itemf.input_field :second_item, class: 'text-center' %></td>
+        <td><%= itemf.input_field :additional_items, class: 'text-center' %></td>
+        <td class="text-end"><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a>
+          <%= itemf.hidden_field :_destroy, class: 'destroy' %>
+        </td>
+      </tr>
+    <% end %>
+  </table>
+
+  <%= button_tag "Save", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving ..."} %>
+<% end %>
+
+
+<% content_for :title, @product.title %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">eCommerce</a></li>
+  <li><%= link_to "Products", admin_store_products_path(brand_id: @product.brand_id, status: :active) %></li>
+  <li><%= link_to @product.name_with_option, admin_store_product_path(@product) %> </li>
+  <li class="active">edit</li>
+<% end %>
+
+

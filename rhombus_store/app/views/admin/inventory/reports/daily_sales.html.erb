@@ -1,0 +1,66 @@
+<form action="" method="get" class="float-end d-flex flex-wrap gap-2 align-items-center p-2 mb-3 border rounded bg-body-tertiary">
+  Sales channel: &nbsp; <select name="sales_channel">
+  <option value="">-- all channels --</option>
+  <% @sales_channels.each do |ch| %>
+    <option <%= "selected" if @selected_channel == ch %>><%= ch %></option>
+  <% end %>
+</select> &nbsp;
+  Date range: &nbsp;
+  <input type="text" class="date-field" name="start_date" value="<%= @start_date %>" style="width: 120px;"/> &nbsp;
+  to &nbsp;
+  <input type="text" class="date-field" name="end_date" value="<%= @end_date %>" style="width: 120px;"/>
+  <button class="btn btn-success btn-sm">Filter</button>
+</form>
+
+<h2>Daily Sales</h2>
+
+<% chart_rows = @data.sort_by { |row| row[0].to_datetime } %>
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="sales-chart" data-controller="sales-chart" data-sales-chart-style-value="lines"
+         data-sales-chart-labels-value="<%= chart_rows.map { |row| row[0].strftime('%b %-d') }.to_json %>"
+         data-sales-chart-orders-value="<%= chart_rows.map { |row| row[1].to_i }.to_json %>"
+         data-sales-chart-revenue-value="<%= chart_rows.map { |row| row[2].to_f.round(2) }.to_json %>"></div>
+  </div>
+</div>
+
+<%
+  qty_total = 0
+  amount_total = 0.0
+%>
+
+<table class="table table-striped">
+  <tr>
+    <th>Date</th>
+    <th>Day</th>
+    <th class="text-end">Orders</th>
+    <th class="text-end">Revenue</th>
+  </tr>
+  <% @data.each do |row|
+    qty_total += row[1]
+    amount_total += row[2] %>
+    <tr>
+      <td><%= row[0].strftime("%d-%^b-%Y") %></td>
+      <td><%= row[0].strftime("%^a") %></td>
+      <td class="text-end"><%= number_to_human row[1] %></td>
+      <td class="text-end"><%= number_to_currency row[2] %></td>
+    </tr>
+  <% end %>
+  <tr>
+    <td colspan="2"></td>
+    <td class="text-end"><b><%= number_to_human qty_total %></b></td>
+    <td class="text-end"><b><%= number_to_currency amount_total %></b></td>
+  </tr>
+</table>
+
+
+<%= content_for :title do %>
+  Daily Sales
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">eCommerce</a></li>
+  <li><%= link_to "Reports", admin_store_reports_path %></li>
+  <li class="active">Daily Sales</li>
+<% end %>
