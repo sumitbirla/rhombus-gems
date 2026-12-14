@@ -1,0 +1,60 @@
+<%= link_to new_admin_billing_package_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
+  <i class="fa fa-plus"></i> New package
+<% end %>
+<h2><i class="fa fa-cubes"></i> <%= current_domain %> Packages</h2>
+
+<table class="table table-striped table-sm">
+  <tr>
+    <th>Name</th>
+    <th>Group</th>
+    <th>Description</th>
+    <th>Price</th>
+    <th>Bill Frequency</th>
+    <th>Trial days</th>
+    <th>Status</th>
+    <th>&nbsp;</th>
+  </tr>
+  <% @packages.each do |pkg| %>
+    <tr>
+      <td><%= link_to pkg.name, admin_billing_package_path(pkg) %></td>
+      <td><%= pkg.group %></td>
+      <td><%= pkg.description[0..40] %> ...</td>
+      <td><%= number_to_currency(pkg.price) %> /mo.</td>
+      <td><%= pkg.bill_frequency %> days</td>
+      <td>
+        <% if pkg.trial_days %>
+          <%= pkg.trial_days %> days
+        <% else %>
+          -
+        <% end %>
+      </td>
+      <td>
+        <% if pkg.active %>
+          <span class="badge text-bg-success">active</span>
+        <% else %>
+          <span class="badge text-bg-danger">inactive</span>
+        <% end %>
+      </td>
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_billing_package_path(pkg) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", id: pkg.id},
+                    method: :delete,
+                    data: {confirm: "Are you sure?"} %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @packages %>
+
+
+<% content_for :title do %>
+  Billing Packages
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Billing</a></li>
+  <li class="active">Packages</li>
+<% end %>

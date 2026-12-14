@@ -1,0 +1,77 @@
+<h2>
+  <%= link_to "edit", edit_admin_billing_package_path(@package), class: "btn btn-sm btn-outline-secondary float-end" %>
+  <i class="fa fa-tags"></i>&nbsp; <%= @package.name %></h2>
+<hr/>
+
+
+<div class="row">
+  <div class="col-md-9">
+
+    <h4>Summary</h4>
+    <table class="table table-sm table-bordered summary">
+      <%= obj_property @package, :name %>
+      <%= obj_property @package, :price %>
+      <%= obj_property(@package, :bill_frequency) { |x| "#{x} days" } %>
+      <%= obj_property(@package, :trial_days) { |x| "#{x} days" } %>
+      <%= obj_property @package, :active %>
+      <%= obj_property @package, :hidden %>
+    </table>
+
+    <h4>Services</h4>
+    <table class="table table-striped table-sm">
+      <tr>
+        <th>Service Type</th>
+        <th class="text-center">Quantity</th>
+        <th class="text-center">Trial Days</th>
+        <th>Rate</th>
+      </tr>
+      <% @package.details.each do |pd| %>
+        <tr>
+          <td><%= pd.service_type.name %></td>
+          <td class="text-center"><%= pd.quantity %></td>
+          <td class="text-center">
+            <% if pd.trial_days && pd.trial_days > 0 %>
+              <%= pd.trial_days %> days
+            <% else %>
+              <span class="light">- none -</span>
+            <% end %>
+          </td>
+          <td>
+            <% unless pd.rate.nil? || pd.rate == 0.0 %>
+              <%= number_to_currency(pd.rate) %> / <%= pd.service_type.bill_frequency.downcase %>
+            <% else %>
+              <span class="light">- included -</span>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </table>
+
+  </div>
+
+
+  <div class="col-md-3">
+    <% unless @package.image_path.blank? %>
+      <a href="<%= cdn_image_url @package.image_path, 700, 600, 0 %>" data-lightbox="image-1">
+        <img src="<%= cdn_image_url @package.image_path, 400, 300, 2 %>" class="img-fluid"/>
+      </a>
+    <% end %>
+
+    <% count = UserPackage.where(recurr_status: 'A', package_id: @package.id).count %>
+
+    <h5>Active Subscribers: <%= count %></h5>
+  </div>
+
+</div>  <!-- row -->
+
+
+<%= content_for :title do %>
+  <%= @package.name %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Billing</a></li>
+  <li><%= link_to "Packages", admin_billing_packages_path %></li>
+  <li class="active"><%= @package.name %></li>
+<% end %>

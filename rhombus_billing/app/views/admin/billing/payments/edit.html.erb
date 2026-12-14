@@ -1,0 +1,51 @@
+<h2>Payment Details</h2>
+
+
+<%= simple_form_for [:admin, :billing, @payment] do |f| %>
+
+  <%= render 'admin/shared/error_messages', object: f.object %>
+  <%= hidden_field_tag :redirect, params[:redirect] %>
+
+  <%= f.association :user %>
+  <%= f.association :affiliate %>
+  <%= f.input :amount %>
+  <%= f.input :payable_id %>
+  <%= f.input :payable_type %>
+  <%= f.input :transaction_id %>
+  <%= f.input :memo %>
+
+  <hr/>
+  <%= f.input :cc, label: "Charge Card" %>
+  <%= f.input :payment_method_id, collection: PaymentMethod.where(user_id: @payment.user_id), prompt: "- manual entry -" %>
+  <div class="manual-entry" data-show-when="#payment_payment_method_id" data-show-value="">
+    <%= f.input :cc_cardholder_name, label: "Card holder" %>
+    <%= f.input :cc_number, label: "Number" %>
+    <div class="row mb-3">
+      <label class="col-sm-3 col-form-label text-sm-end" for="payment_cc_expiration_month">Expiration</label>
+      <div class="col-sm-9 d-flex gap-2">
+        <%= f.number_field :cc_expiration_month, in: 1..12, placeholder: 'MM', class: "form-control w-auto" %>
+        <%= f.number_field :cc_expiration_year, in: Date.today.year..(Date.today.year + 20), placeholder: 'YYYY', class: "form-control w-auto" %>
+      </div>
+    </div>
+    <%= f.input :cc_code, label: "CVC", input_html: {maxlength: 4, style: "width: 100px;", placeholder: 'XXX'} %>
+  </div>
+  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+
+<% end %>
+
+
+
+<% content_for :title do %>
+  New Payment
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Billing</a></li>
+  <li><%= link_to "Payments", admin_billing_payments_path %></li>
+  <% unless @payment.id.nil? %>
+    <li class="active">edit</li>
+  <% else %>
+    <li class="active">new</li>
+  <% end %>
+<% end %>

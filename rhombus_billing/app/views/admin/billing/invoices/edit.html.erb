@@ -1,0 +1,120 @@
+<h2>
+  <% if @invoice.persisted? %>
+    Invoice #<%= @invoice.id %>
+  <% else %>
+    New Invoice
+  <% end %>
+  <br>
+  <small><%= link_to_user_or_affiliate @invoice %></small>
+</h2>
+<hr>
+
+<%= render 'admin/shared/error_messages', object: @invoice %>
+
+<%= simple_form_for [:admin, :billing, @invoice] do |f| %>
+
+  <div class="row">
+
+    <div class="col-md-6">
+      <div class="card mb-3 border-success-subtle card-success">
+        <div class="card-header">Invoice:</div>
+        <div class="card-body">
+          <%= f.association :from_affiliate, label: 'Issued by' %>
+          <%= f.association :affiliate, label: 'Issued to' %>
+          <%= f.input :amount %>
+          <%= f.input :post_date, as: :datepicker %>
+          <%= f.input :due_date, as: :datepicker %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card mb-3 border-primary-subtle card-primary">
+        <div class="card-header">Notes:</div>
+        <div class="card-body">
+          <%= f.input :note, input_html: {class: '', rows: 2} %>
+          <%= f.input :paid %>
+        </div>
+      </div>
+
+      <div class="float-end">
+        <button type="submit" name="add_more_items" value="<%= @invoice.payments.length %>" class="btn btn-outline-secondary btn-sm">+ add more items</button>
+      </div>
+    </div>
+
+  </div>
+
+
+  <h3>Add Payments</h3>
+  <table class="table table-striped table-sm table-bordered">
+    <tr>
+      <th>Memo</th>
+      <th>Transaction ID</th>
+      <th>Amount</th>
+      <th>&nbsp;</th>
+    </tr>
+    <%= f.simple_fields_for :payments do |itemf| %>
+      <%
+        item = @invoice.payments[itemf.index]
+      %>
+      <tr>
+        <td><%= itemf.input_field :memo, class: "form-control form-control-sm" %></td>
+        <td width="150"><%= itemf.input_field :transaction_id, class: "form-control form-control-sm" %></td>
+        <td width="150"><%= itemf.input_field :amount, class: "form-control form-control-sm" %></td>
+        <td width="30">
+          <button type="button" class="btn btn-link btn-sm p-0 text-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></button>
+          <%= itemf.hidden_field :_destroy, class: 'destroy' %>
+          <%= itemf.hidden_field :payable_id %>
+          <%= itemf.hidden_field :payable_type %>
+        </td>
+      </tr>
+    <% end %>
+  </table>
+
+
+  <% if defined?(@pending_payments) && @pending_payments.length > 0 %>
+    <h3>Invoice Items</h3>
+    <table class="table table-striped table-sm table-bordered">
+      <tr>
+        <th>ID</th>
+        <th>Date</th>
+        <th>User / Affiliate</th>
+        <th>Item</th>
+        <th>Transaction ID
+        </td>
+        <th>Method</th>
+        <th>Memo</th>
+        <th class="text-end">Amount</th>
+      </tr>
+      <%= render partial: "admin/billing/payments/payment", collection: @pending_payments %>
+      <tr>
+        <td class="text-end" colspan="7"><b>Total:</b></td>
+        <td class="text-end">
+          <b><%= number_to_currency(@pending_payments.sum(&:amount), negative_format: "(%u%n)") %></b></td>
+      </tr>
+    </table>
+  <% end %>
+
+
+
+  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+
+<% end %>
+
+
+
+<% content_for :title do %>
+  Invoice #<%= @invoice.id %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Billing</a></li>
+  <li><%= link_to 'Invoices', admin_billing_invoices_path(paid: @invoice.paid ? 1 : 0) %></li>
+  <% if @invoice.persisted? %>
+    <li><%= link_to "Invoice #{@invoice.id}", admin_billing_invoice_path(@invoice) %></li>
+    <li class="active">edit</li>
+  <% else %>
+    <li class="active">new</li>
+  <% end %>
+<% end %>

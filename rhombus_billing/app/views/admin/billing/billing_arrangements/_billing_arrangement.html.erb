@@ -1,0 +1,33 @@
+<% ba = billing_arrangement %>
+<tr>
+  <td><%= link_to ba.affiliate.name, admin_system_affiliate_path(ba.affiliate, q: :billing_arrangements) %></td>
+  <td><%= link_to ba.seller.name, admin_system_affiliate_path(ba.seller, q: :billing_arrangements) %></td>
+  <td class="text-end text-nowrap"><span class="<%= "light" if ba.dropshipper_transaction_fee.zero? %>"><%= number_to_currency(ba.dropshipper_transaction_fee) %></span></td>
+  <td class="text-end text-nowrap">
+    <span class="<%= "light" if ba.seller_transaction_fee.zero? && ba.seller_transaction_percent.blank? %>"><%= number_to_currency(ba.seller_transaction_fee) %></span>
+    <% if ba.seller_transaction_percent %>
+      <div class="small text-body-secondary">+ <%= number_to_percentage(ba.seller_transaction_percent, strip_insignificant_zeros: true) %> of COGS</div>
+    <% end %>
+  </td>
+  <td class="text-end text-nowrap">
+    <%= ba.percent_of_msrp ? number_to_percentage(ba.percent_of_msrp, strip_insignificant_zeros: true) : tag.span("—", class: "light") %>
+  </td>
+  <td>
+    <% if ba.invoice_seller %>
+      <span class="badge text-bg-info">Invoices seller</span>
+    <% end %>
+    <% if ba.uses_seller_shipping_account %>
+      <span class="badge text-bg-secondary">Seller's shipping</span>
+    <% end %>
+  </td>
+  <td class="actions">
+    <%= link_to admin_billing_billing_arrangement_path(ba), class: "admin-row-icon", title: "View", aria: { label: "View" } do %>
+      <i class="fa-solid fa-eye" aria-hidden="true"></i>
+    <% end %>
+    <%= row_icon_link :edit, edit_admin_billing_billing_arrangement_path(ba) %>
+    <%= row_icon_link :delete,
+                admin_billing_billing_arrangement_path(ba),
+                method: :delete,
+                data: {confirm: "Delete the billing arrangement between #{ba.affiliate.name} and #{ba.seller.name}?\n\nThis also resets #{ba.seller.name}'s prices for #{ba.affiliate.name}'s products to the standard reseller price."} %>
+  </td>
+</tr>

@@ -1,0 +1,63 @@
+<%= link_to "add new service", new_admin_billing_package_detail_path(package_id: @package.id), class: 'btn btn-sm btn-outline-secondary float-end' %>
+
+<h2><%= @package.name %></h2>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_billing_package_path(@package), class: "nav-link" %></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Details</a></li>
+</ul>
+
+
+<table class="table table-striped table-sm">
+  <tr>
+    <th>Service Type</th>
+    <th>Code</th>
+    <th class="text-center">Qty Incl.</th>
+    <th class="text-center">Trial Days</th>
+    <th>Rate</th>
+    <th>Hidden</th>
+    <th></th>
+  </tr>
+  <% @package.details.each do |pd| %>
+    <tr>
+      <td><%= pd.service_type.name %></td>
+      <td><%= pd.service_type.code %></td>
+      <td class="text-center"><%= pd.quantity %></td>
+      <td class="text-center">
+        <% if pd.trial_days && pd.trial_days > 0 %>
+          <%= pd.trial_days %> days
+        <% else %>
+          <span class="light">- none -</span>
+        <% end %>
+      </td>
+      <td>
+        <% unless pd.rate.nil? || pd.rate == 0.0 %>
+          <%= number_to_currency(pd.rate) %> / <%= pd.service_type.bill_frequency.downcase %>
+        <% else %>
+          <span class="light">- included -</span>
+        <% end %>
+      </td>
+      <td><%= tick pd.hidden %></td>
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_billing_package_detail_path(pd) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", controller: 'package_details', id: pd.id},
+                    method: :delete,
+                    data: {confirm: "Are you sure?"} %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+
+<%= content_for :title do %>
+  <%= @package.name %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Billing</a></li>
+  <li><%= link_to "Packages", admin_billing_packages_path %></li>
+  <li><%= link_to @package.name, admin_billing_package_path(@package) %></li>
+  <li class="active">edit</li>
+<% end %>

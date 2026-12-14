@@ -1,0 +1,49 @@
+<h2>Credit Card</h2>
+<hr/>
+
+<%= simple_form_for [:admin, :billing, @payment_method] do |f| %>
+
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="row">
+    <div class="col-md-6">
+      <%= f.association :user %>
+      <%= f.input :number, placeholder: '####-####-####-####', label: 'Number' %>
+      <%= f.input :cardholder_name, label: "Cardholder" %>
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label text-sm-end" for="payment_method_expiration_month">Expiration</label>
+        <div class="col-sm-9 d-flex gap-2">
+          <%= f.select :expiration_month, (1..12), {}, class: "form-select w-auto" %>
+          <%= f.select :expiration_year, (Date.today.year..(Date.today.year + 20)), {}, class: "form-select w-auto" %>
+        </div>
+      </div>
+      <%= f.input :default %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.input :billing_street1 %>
+      <%= f.input :billing_street2 %>
+      <%= f.input :billing_city %>
+      <%= f.input :billing_state %>
+      <%= f.input :billing_zip %>
+      <%= f.input :billing_country %>
+    </div>
+  </div>
+
+  <div>
+    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  </div>
+<% end %>
+
+
+
+<% content_for :title do %>
+  <%= @payment_method.card_display %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Billing</a></li>
+  <li><%= link_to "Payment Methods", admin_billing_payment_methods_path %></li>
+  <li class="active"><%= @payment_method.card_display %></li>
+<% end %>

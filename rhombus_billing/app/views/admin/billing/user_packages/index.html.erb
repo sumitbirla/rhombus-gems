@@ -1,0 +1,51 @@
+<%= link_to new_admin_billing_user_package_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
+  <i class="fa fa-plus"></i> New subscription
+<% end %>
+<h2><i class="fa fa-user-clock"></i> User Subscriptions</h2>
+
+
+<table class="table table-striped table-sm">
+  <tr>
+    <th>ID</th>
+    <th>User</th>
+    <th>Package</th>
+    <th class="text-end">Rate</th>
+    <th class="text-center">Recurr Date</th>
+    <th class="text-center">Bill Attempts</th>
+    <th class="text-center">Status</th>
+    <th></th>
+  </tr>
+  <% @user_packages.each do |up| %>
+    <tr>
+      <td><%= link_to up.id.to_s, admin_billing_user_package_path(up) %></td>
+      <td><%= link_to up.user.name, admin_system_user_path(up.user) %></td>
+      <td><%= link_to up.package.name, admin_billing_package_path(up.package) %></td>
+      <td class="text-end"><%= number_to_currency(up.total_price) %></td>
+      <td class="text-center"><%= sysdate up.recurr_date %></td>
+      <td class="text-center"><%= up.bill_attempts %></td>
+      <td class="text-center"><%= up.recurr_status %></td>
+      <td class="actions text-end">
+        <%= row_icon_link :edit, edit_admin_billing_user_package_path(up) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", id: up.id},
+                    method: :delete,
+                    data: {confirm: "Are you sure?"} %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @user_packages %>
+
+
+
+<% content_for :title do %>
+  User Subscriptions
+<% end %>
+
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Billing</a></li>
+  <li class="active">User Subscriptions</li>
+<% end %>
