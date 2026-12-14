@@ -1,0 +1,27 @@
+<h2><i class="fa-regular fa-file-lines"></i> <%= @page.title %></h2>
+<hr/>
+
+
+<%= simple_form_for [:admin, :cms, @page] do |f| %>
+
+  <%= f.input :title %>
+  <%= f.input :slug %>
+  <%= f.input :published %>
+  <%= f.input :header_content, input_html: {rows: 4} %>
+  <%= ckeditor_input(@page, "body") %>
+  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+
+<% end %>
+
+
+<%= content_for :title do %>
+  Pages: <%= @page.title %>
+<% end %>
+
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Web Content</a></li>
+  <li><%= link_to "Pages", admin_cms_pages_path %></li>
+  <li class="active"><%= @page.title %></li>
+<% end %>

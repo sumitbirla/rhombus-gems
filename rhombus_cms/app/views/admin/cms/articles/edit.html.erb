@@ -1,0 +1,64 @@
+<h2><i class="fa-regular fa-pen-to-square"></i>&nbsp; <%= @article.title %></h2>
+
+<% if @article.persisted? %>
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Summary</a></li>
+    <li class="nav-item"><%= link_to "Pictures", pictures_admin_cms_article_path(@article), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Categories", categories_admin_cms_article_path(@article), class: "nav-link" %></li>
+  </ul>
+<% end %>
+
+<%= simple_form_for [:admin, :cms, @article] do |f| %>
+
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="row">
+
+    <div class="col-md-8">
+      <%= f.input :title %>
+      <%= f.input :author %>
+      <%= f.association :user %>
+      <%= f.input :published_at, as: :datepicker %>
+      <%= f.input :slug %>
+      <%= f.input :keywords %>
+      <%= f.input :tag_list, as: :tags %>
+      <%= f.input :excerpt %>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card mb-3 options-panel">
+        <div class="card-header">Options</div>
+        <div class="card-body">
+          <%= f.input :status, collection: ["draft", "pending", "published", "removed"], wrapper: :admin_vertical_select %>
+          <%= f.input :allow_comments, wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-1" } %>
+          <%= f.input :allow_pings, wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-0" } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr/>
+
+  <label class="form-label fw-semibold">Body</label>
+  <%= ckeditor_input_field(@article, "body") %>
+
+  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+
+<% end %>
+
+
+<% content_for :title do %>
+  Articles: <%= @article.title %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Web Content</a></li>
+  <li><%= link_to "Articles", admin_cms_articles_path %></li>
+  <% if @article.persisted? %>
+    <li><%= link_to @article.title, admin_cms_article_path(@article) %></li>
+    <li class="active">edit</li>
+  <% else %>
+    <li><%= @article.title %>
+  <% end %>
+<% end %>

@@ -1,0 +1,76 @@
+<h2>List '<%= @list.name %>'</h2>
+
+
+<%= simple_form_for [:admin, :cms, @list] do |f| %>
+
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="row">
+    <div class="col-md-6">
+      <%= f.input :name %>
+      <%= f.input :affiliate_id %>
+      <%= f.input :user_id %>
+    </div>
+  </div>
+
+
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">
+      <button type="submit" name="add_more_items" value="<%= @list.items.length %>" class="btn btn-link btn-sm p-0 float-end">+ add more items</button>
+      Items
+    </div>
+    <div class="card-body">
+      <table class="table">
+        <tr>
+          <th>Value</th>
+          <th>Properties</th>
+          <th></th>
+        </tr>
+        <%= f.simple_fields_for :items do |itemf| %>
+          <%
+            item = @list.items[itemf.index]
+          %>
+          <tr>
+            <td><%= itemf.input_field :value, rows: 4, class: "form-control" %></td>
+            <td>
+              <table class="summary">
+                <tr>
+                  <td>Priority: &nbsp;</td>
+                  <td><%= itemf.input_field :priority, class: "form-control form-control-sm" %></td>
+                </tr>
+                <tr>
+                  <td>BG Color: &nbsp;</td>
+                  <td><%= itemf.input_field :background_color, as: :color %></td>
+                </tr>
+                <tr>
+                  <td>FG Color: &nbsp;</td>
+                  <td><%= itemf.input_field :foreground_color, as: :color %></td>
+                </tr>
+              </table>
+            </td>
+            <td>
+              <button type="button" class="btn btn-link btn-sm p-0 text-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></button>
+              <%= itemf.hidden_field :_destroy, class: 'destroy' %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  </div>
+
+<% end %>
+
+
+<%= content_for :title do %>
+  List: <%= @list.name %>
+<% end %>
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">CMS</a></li>
+  <li><%= link_to "Lists", admin_cms_lists_path %></li>
+  <li class="active">edit</li>
+<% end %>

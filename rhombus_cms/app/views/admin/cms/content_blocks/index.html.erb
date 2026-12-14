@@ -1,0 +1,42 @@
+<%= link_to new_admin_cms_content_block_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
+  <i class="fa fa-plus"></i> New content block
+<% end %>
+
+<h2><i class="fa fa-columns"></i>&nbsp; <%= current_domain %> Content Blocks</h2>
+
+<%= will_paginate @content_blocks %>
+<table class="table table-striped table-sm">
+  <tr>
+    <th>Name</th>
+    <th>Content</th>
+    <th>&nbsp;</th>
+  </tr>
+  <% @content_blocks.each do |cb|
+    content = strip_tags cb.content
+    content = content.slice(0, 40) + '...' if content.length > 40 %>
+    <tr>
+      <td><%= link_to cb.key, edit_admin_cms_content_block_path(cb) %></td>
+      <td><%= content %>
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_cms_content_block_path(cb) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", id: cb.id},
+                    method: :delete,
+                    data: {confirm: "Are you sure?"} %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @content_blocks %>
+
+
+<%= content_for :title do %>
+  Content Blocks
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Web Content</a></li>
+  <li class="active">Content Blocks</li>
+<% end %>

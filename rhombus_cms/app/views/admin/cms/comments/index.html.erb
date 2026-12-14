@@ -1,0 +1,53 @@
+<h2><i class="fa fa-comments"></i>&nbsp; Comments</h2>
+
+<%= will_paginate @comments %>
+<table class="table table-striped table-sm">
+  <tr>
+    <th>Timestamp</th>
+    <th>User</th>
+    <th>Entity</th>
+    <th>Rating</th>
+    <th>Comment</th>
+    <th>Approved</th>
+    <th>Spam</th>
+    <th></th>
+  </tr>
+  <% @comments.each do |c| %>
+    <tr>
+      <td><%= systime_short c.created_at %></td>
+      <td>
+        <% unless c.user_id.nil? %>
+          <%= link_to c.author, admin_system_user_path(c.user_id) %>
+        <% end %>
+      </td>
+      <td><%= c.commentable_type %> <%= c.commentable_id %></td>
+      <td>
+        <% c.rating.times do %>
+          &#9733;
+        <% end %>
+      </td>
+      <td><%= truncate(c.content, length: 40) %></td>
+      <td><%= tick c.approved %></td>
+      <td><%= tick c.spam %></td>
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_cms_comment_path(c) %>
+        <%= row_icon_link :delete,
+                    {action: "destroy", id: c.id},
+                    method: :delete,
+                    data: {confirm: "Are you sure?"} %></td>
+    </tr>
+  <% end %>
+</table>
+
+<%= render 'admin/shared/table_summary', data: @comments %>
+
+
+<% content_for :title do %>
+  Comments
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">CMS</a></li>
+  <li class="active">Comments</li>
+<% end %>

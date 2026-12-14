@@ -1,0 +1,76 @@
+<h2><i class="fa-regular fa-image"></i>&nbsp; <%= "Picture ##{@picture.id}" %></h2>
+
+<% unless @picture.id.nil? %>
+  <div class="row">
+    <div class="col-md-4">
+      <a href="<%= cdn_image_url @picture, 700, 600, 0 %>" data-lightbox="image-1">
+        <img class="img-thumbnail" style="width: 100%" src="<%= cdn_image_url @picture, 350, 350, 0 %>" alt="<%= @picture.caption %>"/>
+      </a>
+    </div>
+    <div class="col-md-8">
+      <table class="table table-bordered table-sm summary">
+        <tr>
+          <td>File size</td>
+          <td><%= number_to_human_size @picture.file_size %></td>
+        </tr>
+        <tr>
+          <td>Dimensions</td>
+          <td><%= @picture.width %> pixels x <%= @picture.height %> pixels</td>
+        </tr>
+        <tr>
+          <td>Type</td>
+          <td><%= @picture.format %> <%= @picture.compression_mode %></td>
+        </tr>
+        <tr>
+          <td>Bits per pixel</td>
+          <td><%= @picture.bits_per_pixel || "- unknown -" %></td>
+        </tr>
+        <tr>
+          <td>Chroma Subsampling</td>
+          <td><%= @picture.chroma_subsampling.blank? ? "- n/a -" : @picture.chroma_subsampling %></td>
+        </tr>
+        <tr>
+          <td>Uploaded</td>
+          <td><%= systime @picture.created_at %></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+<% end %>
+
+
+<%= simple_form_for [:admin, :cms, @picture], html: { class: "mt-4" } do |f| %>
+
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <%= f.input :imageable_type, as: :hidden %>
+  <%= f.input :imageable_id, as: :hidden %>
+
+  <%= ckfinder_input(@picture, "file_path", preview: false) %>
+
+  <%= f.association :user %>
+  <%= f.input :caption %>
+  <%= ckeditor_input(@picture, "description") %>
+
+  <%= f.input :data1 %>
+  <%= f.input :data2 %>
+  <%= f.input :votes %>
+  <%= f.input :sort %>
+  <%= f.input :approved %>
+
+  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+
+<% end %>
+
+
+
+<% content_for :title do %>
+  <%= @picture.caption %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Web Content</a></li>
+  <li><%= link_to 'Pictures', admin_cms_pictures_path(imageable_id: @picture.imageable_id, imageable_type: @picture.imageable_type) %></li>
+  <li class="active">edit</li>
+<% end %>

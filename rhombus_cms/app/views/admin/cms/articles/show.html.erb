@@ -1,0 +1,94 @@
+<style>
+    .rendered-html img {
+        max-width: 100%;
+    }
+</style>
+
+<div class="float-end">
+  <a href="/articles/<%= @article.slug %>" class="btn btn-sm btn-outline-secondary">view</a>
+  <%= link_to "edit", edit_admin_cms_article_path(@article), class: "btn btn-sm btn-outline-secondary" %>
+</div>
+
+
+<h2><i class="fa-regular fa-pen-to-square"></i>&nbsp; <%= @article.title %></h2>
+<%= tag_list @article %>
+<hr>
+
+<div class="row">
+  <div class="col-md-8" style="padding-bottom: 30px;">
+
+    <h4>Excerpt</h4>
+    <blockquote><%= @article.excerpt %></blockquote>
+
+    <h4>Body</h4>
+    <div class="rendered-html">
+      <%= @article.body.html_safe %>
+    </div>
+  </div>
+
+
+  <div class="col-md-4">
+    <table class="table summary table-sm">
+      <tr>
+        <td>Status</td>
+        <td><%= article_status(@article) %></td>
+      </tr>
+      <% unless @article.published_at.nil? %>
+        <tr>
+          <td>Published</td>
+          <td><%= sysdate @article.published_at %></td>
+        </tr>
+      <% end %>
+      <tr>
+        <td>Author</td>
+        <td><%= @article.author %></td>
+      </tr>
+      <tr>
+        <td>Allow Comments</td>
+        <td><%= @article.allow_comments ? "yes" : "no" %></td>
+      </tr>
+      <tr>
+        <td>Allow Pings</td>
+        <td><%= @article.allow_pings ? "yes" : "no" %></td>
+      </tr>
+      <% unless @article.keywords.blank? %>
+        <tr>
+          <td>Keywords</td>
+          <td><%= @article.keywords %></td>
+        </tr>
+      <% end %>
+    </table>
+
+    <h4>Pictures</h4>
+    <% if @article.pictures.length > 0 %>
+      <a href="<%= cdn_image_url @article.pictures[0], 800, 700, 0 %>" data-lightbox="image-1">
+        <img src="<%= cdn_image_url @article.pictures[0], 400, 300, 2 %>" class="img-fluid" title="<%= @article.pictures[0].caption %>"/>
+      </a>
+    <% end %>
+
+    <% if @article.pictures.length > 1 %>
+      <br/>
+      <% @article.pictures[1..-1].each do |pic| %>
+        <a href="<%= cdn_image_url pic, 700, 600, 0 %>" data-lightbox="image-1">
+          <img src="<%= cdn_image_url pic, 60, 60, 2 %>" class="img-thumbnail" style="margin: 4px" title="<%= pic.caption %>"/>
+        </a>
+      <% end %>
+    <% end %>
+
+    <hr/>
+  </div>
+
+</div>
+
+
+
+<% content_for :title do %>
+  Articles: <%= @article.title %>
+<% end %>
+
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">Web Content</a></li>
+  <li><%= link_to "Articles", admin_cms_articles_path %></li>
+  <li class="active"><%= @article.title %></li>
+<% end %>
